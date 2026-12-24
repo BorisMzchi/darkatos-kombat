@@ -52,6 +52,12 @@ O ki tem 5 barras. Os losangos embaixo dele são os estoques de habilidade, que 
 
 **Treino:** na tela de escolha, mude a dificuldade para "Treino" (Q e E, ou LB e RB). O rival fica parado, ninguém é nocauteado, o ki volta rápido e a vida enche sozinha.
 
+## Torre
+
+No menu principal, escolha "Torre", o seu lutador e uma das três torres: Novato (4 lutas), Guerreiro (6) ou Campeão (8). Cada vitória sobe um andar e o computador vai ficando mais forte. Quem perde tenta o mesmo andar de novo. A subida fica salva no navegador.
+
+No topo está o chefão, Darkatos: a sombra do lutador que você escolheu, maior e com os mesmos golpes. Andares, dificuldade e força do chefão ficam em `TORRES`, em `src/torre.js`; a aparência fica em `chefao` (mesmo arquivo) e em `ensombrar` (`src/modelo.js`). `bate` é a força dele e `couro`, quanto do seu dano ele sente.
+
 ## Dois jogadores no mesmo PC
 
 No menu principal, escolha "2 Jogadores". A tela se divide: J1 à esquerda, J2 à direita. Nos especiais, na disputa de raios e no K.O., ela vira uma só.

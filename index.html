@@ -5,7 +5,7 @@
 <title>Darkatos Kombat</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Grenze+Gotisch:wght@600;800&family=Barlow+Condensed:wght@600;700&family=Cinzel:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Oswald:wght@500;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
@@ -31,7 +31,7 @@
   <section id="moldura">
     <svg class="crista" viewBox="0 0 400 60" aria-hidden="true"><g fill="none" stroke="#d9a441" stroke-width="3"><path d="M4 58H128Q150 58 156 44M396 58H272Q250 58 244 44"/><path d="M160 58A40 40 0 0 1 240 58"/><path d="M172 58A28 28 0 0 1 228 58" stroke-width="2"/></g><path fill="#d9a441" d="M200 2l5 15h-10zM176 8l11 11-9 5zM224 8l-11 11 9 5zM158 24l15 5-6 8zM242 24l-15 5 6 8zM200 34l12 24h-24z"/></svg>
     <h1>Darkatos Kombat</h1>
-    <nav id="inicio" aria-label="Menu principal"><svg class="lamina" viewBox="0 0 90 100" aria-hidden="true"><use href="#ponta"/></svg><svg class="lamina baixo" viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="bronze" x1="0" x2="1"><stop stop-color="#6d3f1d"/><stop offset=".45" stop-color="#f0c08a"/><stop offset="1" stop-color="#8a5227"/></linearGradient></defs><g id="ponta" stroke="#1c0d05" stroke-width="2" stroke-linejoin="round" fill="url(#bronze)"><path d="M30 78C8 62 6 36 26 20 20 40 28 52 42 58 46 34 62 14 88 4 72 22 62 46 54 78Z"/><path d="M42 58C40 40 44 26 52 14 52 30 54 40 58 50Z"/><rect x="26" y="76" width="32" height="8" rx="2"/><rect x="30" y="84" width="24" height="16"/></g></svg><i id="marca" aria-hidden="true"><svg viewBox="0 0 330 60" preserveAspectRatio="none"><path d="M46 30Q62 26 70 8H326M46 30Q62 34 70 52H296" fill="none" stroke="#d99a5b" stroke-width="3"/></svg><b></b></i><button class="sel" data-a="lutar">Lutar</button><button data-a="dois">2 Jogadores</button><button data-a="treino">Treino</button><button data-a="controles">Controles</button><button data-a="opcoes">Opções</button></nav>
+    <nav id="inicio" aria-label="Menu principal"><svg class="lamina" viewBox="0 0 90 100" aria-hidden="true"><use href="#ponta"/></svg><svg class="lamina baixo" viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="bronze" x1="0" x2="1"><stop stop-color="#6d3f1d"/><stop offset=".45" stop-color="#f0c08a"/><stop offset="1" stop-color="#8a5227"/></linearGradient></defs><g id="ponta" stroke="#1c0d05" stroke-width="2" stroke-linejoin="round" fill="url(#bronze)"><path d="M30 78C8 62 6 36 26 20 20 40 28 52 42 58 46 34 62 14 88 4 72 22 62 46 54 78Z"/><path d="M42 58C40 40 44 26 52 14 52 30 54 40 58 50Z"/><rect x="26" y="76" width="32" height="8" rx="2"/><rect x="30" y="84" width="24" height="16"/></g></svg><i id="marca" aria-hidden="true"><svg viewBox="0 0 330 60" preserveAspectRatio="none"><path d="M46 30Q62 26 70 8H326M46 30Q62 34 70 52H296" fill="none" stroke="#d99a5b" stroke-width="3"/></svg><b></b></i><button class="sel" data-a="lutar">Lutar</button><button data-a="dois">2 Jogadores</button><button data-a="torre">Torre</button><button data-a="treino">Treino</button><button data-a="controles">Controles</button><button data-a="opcoes">Opções</button></nav>
     <h2 id="etapa" role="status"></h2>
     <div id="grade"></div>
     <div id="partida">
@@ -50,6 +50,8 @@
   </footer>
   <p id="recado" role="status"></p>
 </main>
+
+<div id="torre" hidden></div>
 
 <div id="painel" class="cortina" hidden><div>
   <h2 id="painelTitulo">Controles</h2>

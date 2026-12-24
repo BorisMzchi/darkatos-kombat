@@ -41,6 +41,13 @@ export function real(p = {}, mapas = null) {
   };
   m.customProgramCacheKey = () => 'lutador'; return m;
 }
+/** chefão da torre: escurece o material pronto e acende a beirada do corpo, como brasa */
+export function ensombrar(m, cor) {
+  const antes = m.onBeforeCompile, chave = m.customProgramCacheKey(), c = new THREE.Color(cor); m.color.multiplyScalar(0.07); m.roughness = 0.55;
+  m.onBeforeCompile = (s, r) => { antes.call(m, s, r); s.uniforms.brasa = { value: c }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 brasa;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    totalEmissiveRadiance += brasa * (1.25 * pow(1. - clamp(abs(dot(normalize(vViewPosition), normal)), 0., 1.), 3.4) + .006);`); };
+  m.customProgramCacheKey = () => chave + 'sombra'; m.needsUpdate = true;
+}
 /** céu e chão que aparecem refletidos nos lutadores; a força acompanha a luz do ambiente */
 export function reflexo(render) {
   const c = new THREE.Scene(), g = new THREE.PMREMGenerator(render); c.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -350,7 +357,7 @@ export class Corpo {
     if (this.cfg.modelo) {
       try {
         this.glb = await carregarGLB(this.cfg.modelo, this.cfg.giro, this.cfg.clarear, this.cfg.olhos);
-        this.miolo.add(this.glb.base);
+        this.miolo.add(this.glb.base); if (this.cfg.sombra) this.raiz.traverse((o) => { if (o.isMesh) for (const m of [o.material].flat()) if (m.isMeshStandardMaterial && !m.userData.sombra) { m.userData.sombra = true; ensombrar(m, this.cfg.sombra); } });
         if (!this.glb.temEsqueleto) this.aviso = 'O modelo entrou sem esqueleto: ele se mexe inteiro, como uma estátua. Exporte com rig (auto-rig) para ter golpes animados.';
         return this;
       } catch (e) { console.error('Falha ao abrir o modelo', this.cfg.modelo, e); this.aviso = 'Não consegui abrir o modelo de ' + this.cfg.nome + '. Usei o boneco padrão.'; }
