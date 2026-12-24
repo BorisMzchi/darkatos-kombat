@@ -12,13 +12,13 @@
 <body>
 <div id="fundo"></div>
 <canvas id="tela"></canvas>
-<div id="linhas"></div><div id="flash"></div>
+<div id="linhas"></div><div id="linhas2"></div><div id="divisa"></div><div id="flash"></div>
 
 <div id="hud" hidden>
   <div class="placar p1"><img alt=""><div><b class="nome"></b><div class="vida"><i class="fant"></i><i class="cheia"></i></div><div class="ki"><i></i></div><div class="hab"><u></u><u></u><u></u><u></u><u></u><div class="laser" hidden><b>LASER</b><span><i></i></span></div><b class="esp">ESPECIAL</b></div></div></div>
   <div class="placar p2"><img alt=""><div><b class="nome"></b><div class="vida"><i class="fant"></i><i class="cheia"></i></div><div class="ki"><i></i></div><div class="hab"><u></u><u></u><u></u><u></u><u></u><div class="laser" hidden><b>LASER</b><span><i></i></span></div><b class="esp">ESPECIAL</b></div></div></div>
   <div id="tempo"><b></b><div><span></span><span></span></div></div>
-  <div id="combo"></div><div id="golpe"></div><div id="dica"></div><div id="alvo"><i></i><span></span></div>
+  <div id="combo"></div><div id="combo2"></div><div id="golpe"></div><div id="dica"></div><div id="alvo"><i></i><span></span></div><div id="alvo2" hidden><i></i><span></span></div>
   <div id="choque" hidden><b>APERTE SOCO SEM PARAR!</b><div><i></i></div></div>
 </div>
 <div id="letreiro"></div>
@@ -31,10 +31,11 @@
   <section id="moldura">
     <svg class="crista" viewBox="0 0 400 60" aria-hidden="true"><g fill="none" stroke="#d9a441" stroke-width="3"><path d="M4 58H128Q150 58 156 44M396 58H272Q250 58 244 44"/><path d="M160 58A40 40 0 0 1 240 58"/><path d="M172 58A28 28 0 0 1 228 58" stroke-width="2"/></g><path fill="#d9a441" d="M200 2l5 15h-10zM176 8l11 11-9 5zM224 8l-11 11 9 5zM158 24l15 5-6 8zM242 24l-15 5 6 8zM200 34l12 24h-24z"/></svg>
     <h1>Darkatos Kombat</h1>
-    <nav id="inicio" aria-label="Menu principal"><svg class="lamina" viewBox="0 0 90 100" aria-hidden="true"><use href="#ponta"/></svg><svg class="lamina baixo" viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="bronze" x1="0" x2="1"><stop stop-color="#6d3f1d"/><stop offset=".45" stop-color="#f0c08a"/><stop offset="1" stop-color="#8a5227"/></linearGradient></defs><g id="ponta" stroke="#1c0d05" stroke-width="2" stroke-linejoin="round" fill="url(#bronze)"><path d="M30 78C8 62 6 36 26 20 20 40 28 52 42 58 46 34 62 14 88 4 72 22 62 46 54 78Z"/><path d="M42 58C40 40 44 26 52 14 52 30 54 40 58 50Z"/><rect x="26" y="76" width="32" height="8" rx="2"/><rect x="30" y="84" width="24" height="16"/></g></svg><i id="marca" aria-hidden="true"><svg viewBox="0 0 330 60" preserveAspectRatio="none"><path d="M46 30Q62 26 70 8H326M46 30Q62 34 70 52H296" fill="none" stroke="#d99a5b" stroke-width="3"/></svg><b></b></i><button class="sel" data-a="lutar">Lutar</button><button data-a="treino">Treino</button><button data-a="controles">Controles</button><button data-a="opcoes">Opções</button></nav>
+    <nav id="inicio" aria-label="Menu principal"><svg class="lamina" viewBox="0 0 90 100" aria-hidden="true"><use href="#ponta"/></svg><svg class="lamina baixo" viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="bronze" x1="0" x2="1"><stop stop-color="#6d3f1d"/><stop offset=".45" stop-color="#f0c08a"/><stop offset="1" stop-color="#8a5227"/></linearGradient></defs><g id="ponta" stroke="#1c0d05" stroke-width="2" stroke-linejoin="round" fill="url(#bronze)"><path d="M30 78C8 62 6 36 26 20 20 40 28 52 42 58 46 34 62 14 88 4 72 22 62 46 54 78Z"/><path d="M42 58C40 40 44 26 52 14 52 30 54 40 58 50Z"/><rect x="26" y="76" width="32" height="8" rx="2"/><rect x="30" y="84" width="24" height="16"/></g></svg><i id="marca" aria-hidden="true"><svg viewBox="0 0 330 60" preserveAspectRatio="none"><path d="M46 30Q62 26 70 8H326M46 30Q62 34 70 52H296" fill="none" stroke="#d99a5b" stroke-width="3"/></svg><b></b></i><button class="sel" data-a="lutar">Lutar</button><button data-a="dois">2 Jogadores</button><button data-a="treino">Treino</button><button data-a="controles">Controles</button><button data-a="opcoes">Opções</button></nav>
     <h2 id="etapa" role="status"></h2>
     <div id="grade"></div>
     <div id="partida">
+      <div class="opcao" id="opControles"><span id="oControles">Quem usa o quê</span><button data-o="controles" aria-describedby="oControles quemJoga"></button><p id="quemJoga" role="status"></p></div>
       <div class="opcao"><span id="oRounds">Rounds</span><button data-o="rounds" aria-describedby="oRounds"></button></div>
       <div class="opcao"><span id="oTempo">Tempo do round</span><button data-o="tempo" aria-describedby="oTempo"></button></div>
       <div class="opcao"><span id="oMusica">Música de fundo</span><button data-o="musica" aria-describedby="oMusica"></button></div>
@@ -53,6 +54,7 @@
 <div id="painel" class="cortina" hidden><div>
   <h2 id="painelTitulo">Controles</h2>
   <div id="abas" role="group" aria-label="O que mostrar"><button data-aba="combos">Combos</button><button data-aba="comandos">Todos os comandos</button></div>
+  <div id="deQuem" role="group" aria-label="Combos de" hidden><span>Combos de:</span><button data-q="0"></button><button data-q="1"></button></div>
   <div id="comoVer" role="group" aria-label="Mostrar os botões de"><span>Mostrar botões de:</span><button data-v="teclado">Teclado</button><button data-v="controle">Controle</button></div>
   <div id="combos"></div>
   <div id="esquemas" role="group" aria-label="Esquema do controle"><span>Controle:</span><button data-e="padrao">Padrão</button><button data-e="classico">Clássico</button></div>

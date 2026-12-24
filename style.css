@@ -155,3 +155,13 @@ body.final #fim{background:#0000;place-items:end center;padding-bottom:4vh}body.
 #partida button{width:100%;min-height:46px;padding:6px 12px;font:700 21px/1.2 'Barlow Condensed',sans-serif;color:var(--claro);background:#2a0d0b;border:2px solid #7a4f17;box-shadow:none;transform:none}
 #partida button:hover{background:#5a1a12}#partida button:focus{border-color:var(--claro);background:#5a1a12;outline:none}
 #partida #irLuta{margin-top:6px;min-height:54px;font:800 28px/1 'Grenze Gotisch',serif;color:#1a0606;background:var(--ouro)}#partida #irLuta:focus{background:var(--claro);outline:3px solid #ff4a33}
+/* dois jogadores: tela dividida */
+#linhas2{position:fixed;inset:0 0 0 50%;pointer-events:none;opacity:0;transition:opacity .15s;background:repeating-conic-gradient(from 0deg at 50% 48%,#fff0 0 2.2deg,#ffffffb0 2.4deg 2.7deg,#fff0 2.9deg 5.3deg);-webkit-mask:radial-gradient(ellipse at 50% 48%,#0000 42%,#000 85%);mask:radial-gradient(ellipse at 50% 48%,#0000 42%,#000 85%)}
+body.dividido #linhas{right:50%}
+#divisa{display:none;position:fixed;top:104px;bottom:0;left:50%;width:6px;translate:-50%;background:var(--ink);pointer-events:none}body.dividido #divisa{display:block}
+#combo2{position:absolute;right:28px;top:32%;color:var(--sol);font-size:54px;line-height:1;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;transform:rotate(5deg);opacity:0;transition:opacity .25s;font-family:'Dela Gothic One',Impact,sans-serif}#combo2 small{font-size:22px;-webkit-text-stroke-width:6px;color:#fff}
+#alvo2{position:absolute;left:0;top:0;width:0;height:0}#alvo2 i{position:absolute;left:-13px;top:-26px;border:13px solid transparent;border-top-color:var(--fogo);filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}#alvo2 span{position:absolute;top:-52px;left:-40px;width:80px;text-align:center;color:#fff;text-shadow:0 0 4px #000,0 0 3px #000}#alvo2[hidden]{display:none}
+body.dividido #golpe{font-size:clamp(20px,2.7vw,38px);-webkit-text-stroke-width:7px}body.dividido #golpe.j1{right:50%}body.dividido #golpe.j2{left:50%}
+body.cine #combo2{display:none}
+#opControles[hidden]{display:none}#quemJoga{margin:4px 0 0;font-size:14px;line-height:1.2}#opControles:not([hidden])~.opcao{margin-top:-5px}
+#deQuem{display:flex;gap:10px;align-items:center;margin-bottom:8px}#deQuem[hidden]{display:none}#deQuem button{font:700 18px 'Barlow Condensed',sans-serif;min-height:38px;padding:4px 18px;background:#fff;box-shadow:none}#deQuem button[aria-pressed=true]{background:var(--ink);color:#fff}

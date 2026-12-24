@@ -191,6 +191,12 @@ export class Efeitos {
     const c = this.cor(cor);
     for (let i = 0; i < 26; i++) { const y = ale(0, 1.9); this.brilho.solta(V(pos.x + ale(-0.5, 0.5), pos.y + y, pos.z + ale(-0.5, 0.5)), V(0, ale(-5, 9), 0), c, ale(0.08, 0.2), ale(0.12, 0.3)); }
   }
+  /** tela dividida: vira para a outra câmera o que é plano (raios, cortes e anéis), sem andar no tempo */
+  virar(cam) {
+    for (const f of this.fios) if (f.t < f.dur) f.atualizar(0, cam);
+    for (const c of this.cortes) if (c.t < 1) for (const m of c.m) { m.quaternion.copy(cam.quaternion); m.rotateZ(c.ang); }
+    for (const b of this.bolas) if (b.t < 1) b.anel.quaternion.copy(cam.quaternion);
+  }
   atualizar(dt) {
     this.brilho.atualizar(dt); this.poeira.atualizar(dt); this.tremor *= Math.exp(-dt * 6);
     for (const f of this.fios) f.atualizar(dt, this.camera);

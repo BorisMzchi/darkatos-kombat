@@ -52,6 +52,28 @@ O ki tem 5 barras. Os losangos embaixo dele são os estoques de habilidade, que 
 
 **Treino:** na tela de escolha, mude a dificuldade para "Treino" (Q e E, ou LB e RB). O rival fica parado, ninguém é nocauteado, o ki volta rápido e a vida enche sozinha.
 
+## Dois jogadores no mesmo PC
+
+No menu principal, escolha "2 Jogadores". A tela se divide: J1 à esquerda, J2 à direita. Nos especiais, na disputa de raios e no K.O., ela vira uma só.
+
+Em "Quem usa o quê", antes da luta, dá para escolher dois controles, teclado e controle, ou os dois no teclado. O controle só aparece depois que alguém aperta um botão dele.
+
+| Os dois no teclado | Jogador 1 | Jogador 2 (teclado numérico, com Num Lock ligado) |
+|---|---|---|
+| Mover | W A S D | Setas |
+| Soco, chute, ki | J, N, K | 1, 2, 3 |
+| Passo | V ou Shift | 0 |
+| Defesa | L | 4 |
+| Carregar ki | U | 5 |
+| Raio especial | I | 6 |
+| Habilidade | O | 7 |
+| Percepção | H | 8 |
+| Ataque especial | P | 9 |
+| Subir e descer | Espaço e C | + e Enter |
+| Vingança | F | vírgula (Del) |
+
+As teclas ficam em `src/entrada.js` (`TECLAS_J1` e `TECLAS_J2`). As câmeras e a divisão da tela ficam em `src/main.js` (`vistas`, `dividir` e `desenharLuta`).
+
 ## Colocar um amigo com modelo 3D
 
 1. Gere o modelo na IA em **corpo inteiro, em pose T ou A**, com braços longe do corpo e mãos vazias.
