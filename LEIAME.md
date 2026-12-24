@@ -87,7 +87,7 @@ Depois do esqueleto, prenda o rosto ao osso da cabeça, senão a boca e o queixo
 
 Se a boca vier borrada da textura, `node boca.mjs entrada.glb saida.glb` limpa a região e desenha uma boca nítida por cima (medidas feitas para o Boris). É o último passo, depois do esqueleto.
 
-**Textura realista (último passo):** `python3 detalhe.py original.glb modelos/fulano.glb saida.glb` (precisa de `numpy` e `opencv-python`). Ele leva para o modelo leve o relevo da malha original, a sombra das dobras e o tipo de material (pele, cabelo, metal, tecido). Guarde o `.glb` original da IA até fazer isso: sem ele o lutador entra só com a cor. O material fica em `real()`, no `src/modelo.js`. Rode sempre a partir do modelo sem os mapas, senão a cor é escurecida duas vezes.
+**Textura realista (último passo):** `python3 detalhe.py original.glb modelos/fulano.glb saida.glb` (precisa de `numpy` e `opencv-python`). Ele leva para o modelo leve o relevo da malha original, a sombra das dobras e o tipo de material (pele, cabelo, metal, tecido). Guarde o `.glb` original da IA até fazer isso: sem ele o lutador entra só com a cor. O material fica em `real()`, no `src/modelo.js`. Rode sempre a partir do modelo sem os mapas, senão a cor é escurecida duas vezes. O script também limpa a pele do rosto; `labio=y` protege a boca (altura em milésimos do corpo: Dedos 871, Marcão 858) e `boca=877.4,1.5,18,3.9,3.7` pinta os lábios do Boris por cima da forma esculpida (com isso o `boca.mjs` não é mais necessário).
 
 Se pontas das mãos ou dos pés esticarem nos golpes, rode `node pesos.mjs entrada.glb saida.glb`.
 

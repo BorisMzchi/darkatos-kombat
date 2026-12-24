@@ -35,7 +35,8 @@ export function real(p = {}, mapas = null) {
       .replace('#include <lights_physical_pars_fragment>', LUZ_PELE)
       .replace('#include <roughnessmap_fragment>', `vec3 tipo = texture2D(tTipo, vNormalMapUv).rgb, rel = texture2D(normalMap, vNormalMapUv).rgb; float pele = smoothstep(.65, .95, tipo.g), pano = 1. - smoothstep(.05, .35, tipo.g); gPele = pele; gSombra = rel.b; float roughnessFactor = tipo.r;`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = tipo.b * .85; pano *= 1. - tipo.b;')
-      .replace('#include <normal_fragment_maps>', `vec4 mi = texture2D(tMiudo, vNormalMapUv * vezes) * 2. - 1.; vec2 nx = rel.rg * 2. - 1. + mi.rg * pano * .30 + mi.ba * pele * .16; nx *= min(1., .95 / max(length(nx), 1e-4)); normal = normalize(tbn * vec3(nx, sqrt(1. - dot(nx, nx))));`)
+      .replace('#include <normal_fragment_maps>', `vec4 mi = texture2D(tMiudo, vNormalMapUv * vezes) * 2. - 1.; vec2 nx = rel.rg * 2. - 1. + mi.rg * pano * .30 + mi.ba * pele * .16; nx *= min(1., .95 / max(length(nx), 1e-4)); vec3 nf = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), nr = normalize(tbn * vec3(nx, sqrt(1. - dot(nx, nx)))); float bate = dot(nr, nr);
+        normal = bate > .5 && bate < 2. ? nr : nf; // triângulo com UV esmagado ou sem normal: usa a direção da própria face, senão sai um ponto preto`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= gSombra; reflectedLight.indirectSpecular *= gSombra * gSombra; reflectedLight.directSpecular *= gSombra;`);
   };
   m.customProgramCacheKey = () => 'lutador'; return m;
