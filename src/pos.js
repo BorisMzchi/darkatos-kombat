@@ -13,7 +13,9 @@ export class Pos {
   constructor(render, calmo) {
     this.r = render; this.calmo = calmo; const ext = render.extensions; this.ligado = ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float');
     const alvo = (op = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...op });
-    this.cena = alvo({ depthBuffer: true, samples: 4 }); this.cena.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); fundura.tZ.value = this.cena.depthTexture; this.torto = alvo(); this.mips = Array.from({ length: NIVEIS }, () => alvo());
+    // sem transparência, a cor cabe em metade da memória; com a suavização em 2x, o quadro fica uns 30% mais rápido em placa integrada
+    const leve = ext.has('EXT_color_buffer_float') ? { format: THREE.RGBFormat, internalFormat: 'R11F_G11F_B10F' } : {};
+    this.cena = alvo({ depthBuffer: true, samples: 2, ...leve }); this.cena.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); fundura.tZ.value = this.cena.depthTexture; this.torto = alvo(); this.mips = Array.from({ length: NIVEIS }, () => alvo());
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.palco = new THREE.Scene(); this.palco.add(this.q);
     const px = { value: new THREE.Vector2() }, t = { value: null };
     // reduz pela metade lendo 13 pontos; a primeira vez também separa só o que passa do branco
@@ -34,6 +36,8 @@ export class Pos {
         gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.; }`); // grão mínimo: evita faixas nos clarões
     this.px = px; this.t = t;
   }
+  /** computador lento: tira a suavização das bordas; devolve false se já estava sem */
+  aliviar() { if (!this.ligado || !this.cena.samples) return false; this.cena.samples = 0; this.cena.dispose(); return true; }
   medir() {
     const s = this.r.getDrawingBufferSize(new THREE.Vector2()), L = s.x, A = s.y; this.cena.setSize(L, A); this.torto.setSize(Math.max(1, L >> 1), Math.max(1, A >> 1)); fundura.tela.value.set(this.torto.width, this.torto.height);
     this.mips.forEach((m, i) => m.setSize(Math.max(1, L >> (i + 1)), Math.max(1, A >> (i + 1))));

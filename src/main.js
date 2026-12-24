@@ -522,7 +522,7 @@ function quadro(real, desenhar = true) {
   const voltar = jogo.fase === 'menu' ? null : entrePassos(sobra / PASSO);
   for (const l of jogo.l) { l.desenhar(dt, voltar ? jogo.t - PASSO + sobra : jogo.t); if (jogo.fase === 'menu') l.aura.atualizar(real); }
   dividir(); if (jogo.fase !== 'menu') { camera(real); if (partida) camera(real, vistas[1]); } fx.atualizar(jogo.gelo > 0 ? real * 0.3 : dt || (jogo.fase === 'menu' ? real : 0)); if (jogo.fase !== 'menu') { arena.atualizar(jogo.t, jogo.l[0].pos); hud(); }
-  for (const l of jogo.l) if (l.cfg.sombra && l.corpo.raiz.visible) for (const s of [1, -1]) { const p = l.corpo.rosto(s, V()), d = V().subVectors(cam.position, p), n = d.length(); if (d.dot(l.dir) > 0) fx.brilho.agora(p.addScaledVector(d, Math.min(0.3, 0.09 / n)), fx.cor(l.cfg.sombra), 0.16); }
+  for (const l of jogo.l) if (l.cfg.sombra && l.corpo.raiz.visible) for (const s of [1, -1]) { const p = l.corpo.rosto(s, V()), d = V().subVectors(jogo.fase === 'menu' ? camB.position : cam.position, p), n = d.length(); if (d.dot(l.dir) > 0) fx.brilho.agora(p.addScaledVector(d, Math.min(0.3, 0.09 / n)), fx.cor(l.cfg.sombra), 0.16); }
   // brilho nos olhos: com a pose deste quadro já pronta, exatamente sobre a pupila; só a profundidade vem para a frente
   if (jogo.brilhoOlhos) { const { l, tam } = jogo.brilhoOlhos; jogo.brilhoOlhos = null; for (const s of [1, -1]) { const p = l.corpo.rosto(s, V()), d = V().subVectors(cam.position, p), n = d.length(); fx.brilho.agora(p.addScaledVector(d, Math.min(0.3, 0.09 / n)), fx.cor(l.corR), tam); } }
   claro *= Math.exp(-real * 5); $('#flash').style.opacity = claro < 0.02 ? 0 : claro;
@@ -537,8 +537,8 @@ function laco(t) {
   if (jogo.pausado || jogo.fase === 'menu' || jogo.fase === 'fim') { menuControle(); for (const e of entradas) { e.pausa = false; if (!jogo.pausado && jogo.fase !== 'menu' && jogo.fase !== 'fim') e.prender(); } } else entradas.forEach((e, i) => { if (e.pausa) { e.pausa = false; entrada.segurarMenu('menu'); if (!jogo.pausado) pausar(true, i); } });
   entradas.forEach((e, i) => { if (e.verLista) { e.verLista = false; if (['intro', 'luta'].includes(jogo.fase) && !jogo.pausado) { entrada.segurarMenu('cima'); pausar(true, i); } } });
   if (entrada.recomecar) { entrada.recomecar = false; if (jogo.treino && jogo.fase === 'luta' && !jogo.pausado) comecar(); }
-  // se o computador não acompanha, baixa a resolução aos poucos
-  if (document.visibilityState === 'visible') { lentos = real > 0.024 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 70 && escala > 0.7) { escala = Math.max(0.7, escala - 0.25); lentos = 0; medir(); } }
+  // se o computador não acompanha, tira a suavização das bordas e depois baixa a resolução aos poucos
+  if (document.visibilityState === 'visible') { lentos = real > 0.024 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 70 && imagem.aliviar()) lentos = 0; else if (lentos > 70 && escala > 0.7) { escala = Math.max(0.7, escala - 0.25); lentos = 0; medir(); } }
   quadro(real);
 }
 

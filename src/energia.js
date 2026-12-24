@@ -66,10 +66,10 @@ const fonte = (cor, alcance = 40) => { const f = { pos: V(), cor, intensity: 0, 
 const caixa = new THREE.BoxGeometry(2, 2, 1);
 const V_RAIO = `uniform float casco,a0,a1; varying vec3 vP,vO; void main(){ vec3 p=vec3(position.xy*casco,mix(a0-casco,a1+casco,position.z+.5)); vP=p; vO=transpose(mat3(modelMatrix))*(cameraPosition-modelMatrix[3].xyz); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 const F_RAIO = `uniform float t,r,casco,a0,a1,alfa,preto,cometa,sem; uniform vec3 cor,quente; uniform sampler2D tN; varying vec3 vP,vO;
-  uniform mat4 projectionMatrix,modelViewMatrix;
-  float s,d,z,lado,ang; // distância até o ponto mais próximo do eixo, afastamento, lugar no eixo, lado e ângulo
+  uniform mat4 projectionMatrix,modelViewMatrix,modelMatrix;
+  float s,d,z,lado,ang,alto,frente; // distância até o ponto mais próximo do eixo, afastamento, lugar no eixo, lado e ângulo; altura desse ponto; raio visto de ponta
   void perto(){ vec3 rd=normalize(vP-vO); float k=dot(rd.xy,rd.xy); s=-dot(vO.xy,rd.xy)/max(k,1e-6); z=vO.z+s*rd.z; if(s<0.||z<a0||z>a1){ z=clamp(s<0.?vO.z:z,a0,a1); s=max(0.,dot(vec3(0.,0.,z)-vO,rd)); }
-    vec3 q=vO+rd*s-vec3(0.,0.,z); d=length(q); vec3 e=normalize(cross(rd,vec3(0.,0.,1.))+vec3(1e-5)),c=cross(e,rd); lado=dot(q,e); ang=atan(dot(q,c),lado)*.15915; }
+    vec3 q=vO+rd*s-vec3(0.,0.,z); d=length(q); vec3 e=normalize(cross(rd,vec3(0.,0.,1.))+vec3(1e-5)),c=cross(e,rd); lado=dot(q,e); ang=atan(dot(q,c),lado)*.15915; alto=(modelMatrix*vec4(vO+rd*s,1.)).y; frente=smoothstep(.55,.93,abs(rd.z)); }
   void fundo(vec3 q){ vec4 c=projectionMatrix*modelViewMatrix*vec4(q,1.); gl_FragDepth=clamp(c.z/c.w*.5+.5,0.,1.); }\n`;
 const G_RAIO = F_RAIO + `void main(){ perto(); float R=max(r,s*.0011),L=max(a1-a0,1e-3),u=z-a0; if(d>casco) discard;
     float ponta=smoothstep(R*3.,0.,a1-z),boca=smoothstep(R*3.5,0.,u);
@@ -81,11 +81,11 @@ const G_RAIO = F_RAIO + `void main(){ perto(); float R=max(r,s*.0011),L=max(a1-a
     // borda rasgada, entre laser e lança-chamas
     float g=e+(n2.g-.5)*1.1*smoothstep(.3,1.1,e)+(n1.a-.5)*.3*smoothstep(.4,1.,e);
     float miolo=smoothstep(mix(.72,.6,smoothstep(.08,.45,r)),.12,g),capa=smoothstep(1.3,.3,g),veia=pow(clamp(texture2D(tN,p1*vec2(1.6,2.4)+n2.rg*.16).b,0.,1.),3.);
-    float borda=smoothstep(casco,casco*.35,d),halo=(exp(-max(0.,e-.7)*.95)*.95+exp(-max(0.,e-.7)*.28)*.16)*borda,pulsa=.9+.1*sin(t*57.+sem*9.);
+    float borda=smoothstep(casco,casco*.35,d),halo=(exp(-max(0.,e-.7)*.95)*.95+exp(-max(0.,e-.7)*.28)*.16)*borda*smoothstep(0.,R*1.6+.15,alto)*mix(1.,.16,frente),pulsa=.9+.1*sin(t*57.+sem*9.);
     vec3 c; float a;
     if(preto>.5){ float mi=smoothstep(.95,.5,g),an=smoothstep(.45,.95,g)*smoothstep(1.7,1.,g); c=mix(cor,quente,.25+.75*veia)*(an*(.9+veia*3.2)+veia*veia*mi*.5)+cor*halo*.6; a=max(mi*.985,an*.6); a=max(a,halo*.35); }
     else { c=mix(quente,vec3(1.),.45)*miolo*mix(11.,3.6,smoothstep(.08,.45,r))+mix(cor,quente,.3+.4*veia)*capa*(1.7+veia*5.5)+cor*halo*1.25; a=max(miolo*.95,capa*.62); a=max(a,halo*.2); }
-    if(preto>.5) c*=mix(1.,.42,smoothstep(.25,1.,r)); if(cometa>.5){ float f=smoothstep(0.,.35,u/L); c*=f; a*=f; } c*=pulsa; fundo(vec3(0.,0.,z)); gl_FragColor=vec4(c,a)*alfa;
+    if(preto>.5) c*=mix(1.,.42,smoothstep(.25,1.,r)); if(cometa>.5){ float f=smoothstep(0.,.35,u/L); c*=f; a*=f; } c*=pulsa*mix(1.,.3,frente); a*=mix(1.,.6,frente); fundo(vO+normalize(vP-vO)*s); gl_FragColor=vec4(c,a)*alfa; // de ponta, a luz do raio inteiro se somaria no olho de quem apanha
     #include <colorspace_fragment>
   }`;
 // o ar em volta do raio treme com o calor

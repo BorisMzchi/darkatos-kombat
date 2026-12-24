@@ -10,45 +10,47 @@ const preta = (c) => c.r + c.g + c.b < 0.03, _p = new THREE.Color();
 class Particulas {
   constructor(cena, aditiva, sombra) {
     if (aditiva) this.sombra = new Particulas(cena, false, true);
-    this.i = 0; this.p = Array.from({ length: MAX }, () => ({ v: V(), vida: 0, max: 1, tam: 0, g: 0, freio: 0, cresce: 0 }));
+    this.viva = true; this.i = 0; this.p = Array.from({ length: MAX }, () => ({ v: V(), vida: 0, max: 1, tam: 0, g: 0, freio: 0, cresce: 0 }));
     const g = this.g = new THREE.BufferGeometry();
     this.pos = new Float32Array(MAX * 3); this.cor = new Float32Array(MAX * 4); this.tam = new Float32Array(MAX);
     const sem = new Float32Array(MAX).map(() => Math.random()); g.setAttribute('sem', new THREE.BufferAttribute(sem, 1)); const nuvem = !aditiva && !sombra;
     for (const [n, a, k] of [['position', this.pos, 3], ['cor', this.cor, 4], ['tam', this.tam, 1]]) g.setAttribute(n, new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage));
     this.m = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: aditiva ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { alt: { value: 700 }, ...(nuvem ? { fu: { value: FUMACA() } } : {}) },
-      vertexShader: `attribute vec4 cor; attribute float tam, sem; varying vec4 c; varying float vs,gr; uniform float alt; void main(){ c=cor; vs=sem; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=min(tam*alt/max(.3,-p.z),alt*${nuvem ? '.6' : '.42'}); gr=clamp(gl_PointSize/alt*5.,0.,1.); gl_Position=projectionMatrix*p; }`,
+      vertexShader: `attribute vec4 cor; attribute float tam, sem; varying vec4 c; varying float vs,gr; varying vec2 ch; uniform float alt; void main(){ c=cor; ch.x=(modelMatrix*vec4(position,1.)).y; vs=sem; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=min(tam*alt/max(.3,-p.z),alt*${nuvem ? '.6' : '.42'}); ch.y=gl_PointSize*max(.3,-p.z)/alt; gr=clamp(gl_PointSize/alt*5.,0.,1.); gl_Position=projectionMatrix*p; }`,
       fragmentShader: sombra
         ? 'varying vec4 c; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(c.rgb,smoothstep(1.,.45,d)*c.a*.9);\n#include <colorspace_fragment>\n\n }'
         : aditiva
-        ? 'varying vec4 c; varying float gr; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.0,d),m=exp(-d*d*26.); a*=a*mix(1.,a,gr); gl_FragColor=vec4(c.rgb*a*mix(1.3,.7,gr)+mix(c.rgb,vec3(1.),.6)*m*mix(4.5,2.,gr),c.a);\n#include <colorspace_fragment>\n\n }'
+        ? 'varying vec4 c; varying float gr; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.0,d),m=exp(-d*d*26.); a*=a*mix(1.,a,gr); vec3 l=c.rgb*a*mix(1.3,.7,gr)+mix(c.rgb,vec3(1.),.6)*m*mix(4.5,2.,gr); float k=clamp(max(l.r,max(l.g,l.b)),0.,1.); if(k<.002) discard; gl_FragColor=vec4(l/k,k*c.a);\n#include <colorspace_fragment>\n\n }'
         // fumaça simulada: cada nuvem começa num ponto do filme e anda devagar
-        : `varying vec4 c; varying float vs; uniform sampler2D fu; vec4 qd(float f,vec2 q){ f=mod(floor(f),64.); return texture2D(fu,vec2((mod(f,8.)+q.x)/8.,1.-(floor(f/8.)+q.y)/8.)); }
-          void main(){ float a=vs*6.28+(1.-c.a)*(vs-.5)*1.4; vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*(gl_PointCoord-.5)*.94; if(max(abs(p.x),abs(p.y))>.49) discard; float k=vs*64.+(1.-c.a)*14.; vec4 f=mix(qd(k,p+.5),qd(k+1.,p+.5),fract(k)); gl_FragColor=vec4(c.rgb*(.72+f.b*.85),min(1.,f.a*1.5)*c.a);\n#include <colorspace_fragment>\n }`,
+        : `varying vec4 c; varying float vs; varying vec2 ch; uniform sampler2D fu; vec4 qd(float f,vec2 q){ f=mod(floor(f),64.); return texture2D(fu,vec2((mod(f,8.)+q.x)/8.,1.-(floor(f/8.)+q.y)/8.)); }
+          void main(){ float a=vs*6.28+(1.-c.a)*(vs-.5)*1.4; vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*(gl_PointCoord-.5)*.94; if(max(abs(p.x),abs(p.y))>.49) discard; float k=vs*64.+(1.-c.a)*14.; vec4 f=mix(qd(k,p+.5),qd(k+1.,p+.5),fract(k)); gl_FragColor=vec4(c.rgb*(.72+f.b*.85),min(1.,f.a*1.5)*c.a*smoothstep(0.,ch.y*.22,ch.x+(.5-gl_PointCoord.y)*ch.y)); // some aos poucos ao encostar no chão\n#include <colorspace_fragment>\n }`,
     }));
     this.m.frustumCulled = false; this.m.renderOrder = aditiva ? 5 : 4; cena.add(this.m);
   }
   solta(pos, vel, cor, tam, vida, o = {}) {
     if (this.sombra && preta(cor)) return this.sombra.solta(pos, vel, cor, tam * 0.8, vida, o);
     const i = this.i = (this.i + 1) % MAX, p = this.p[i];
+    if (!this.viva) { this.viva = true; this.g.setDrawRange(0, Infinity); } this.#sobe();
     pos.toArray(this.pos, i * 3); cor.toArray(this.cor, i * 4); this.cor[i * 4 + 3] = o.alfa ?? 1;
     p.v.copy(vel); p.vida = p.max = vida; p.tam = tam; p.g = o.g || 0; p.freio = o.freio || 0; p.cresce = o.cresce || 0; p.alfa = o.alfa ?? 1;
   }
   /** ponto que vale só para este quadro; chamar depois de atualizar() */
   agora(pos, cor, tam) { if (this.sombra && preta(cor)) return this.sombra.agora(pos, cor, tam); this.solta(pos, V(), cor, tam, 1e-4); this.tam[this.i] = tam; }
   atualizar(dt) {
-    this.sombra?.atualizar(dt);
+    this.sombra?.atualizar(dt); if (!this.viva) return; let n = 0; // nada no ar: não calcula nem envia nada à placa
     for (let i = 0; i < MAX; i++) {
       const p = this.p[i];
-      if (p.vida <= 0) { this.tam[i] = 0; continue; }
+      if (p.vida <= 0) { this.tam[i] = 0; continue; } n++;
       p.vida -= dt; p.v.y -= p.g * dt; if (p.freio) p.v.multiplyScalar(Math.exp(-p.freio * dt));
       for (let k = 0; k < 3; k++) this.pos[i * 3 + k] += p.v.getComponent(k) * dt;
       if (p.g && this.pos[i * 3 + 1] < 0.05) this.pos[i * 3 + 1] = 0.05;
       const f = Math.max(0, p.vida / p.max);
       this.tam[i] = p.tam * (1 + p.cresce * (1 - f)) * (p.cresce ? 1 : 0.35 + 0.65 * f); this.cor[i * 4 + 3] = p.alfa * Math.min(1, f * 2);
     }
-    for (const n of ['position', 'cor', 'tam']) this.g.attributes[n].needsUpdate = true;
+    this.#sobe(); if (!n) { this.viva = false; this.g.setDrawRange(0, 0); }
   }
+  #sobe() { for (const n of ['position', 'cor', 'tam']) this.g.attributes[n].needsUpdate = true; }
 }
 
 // energia preta: luz somada não escurece nada, então ela precisa cobrir o fundo
