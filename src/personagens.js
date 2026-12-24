@@ -21,6 +21,12 @@
 // especial: { nome, cena } ataque com cena própria (as cenas ficam em src/especial.js: 'aco', 'flash', 'tempestade' ou 'extincao')
 // olhos: centro das duas pupilas no modelo (x, y, z divididos pela altura), para o brilho e o laser saírem do lugar certo
 // tema: música que toca nas lutas dele (se os dois tiverem, vale a do jogador 1)
+// musicaEscolha: { inicio: segundos } música da tela de escolha, com ele selecionado, e da entrada dele antes da luta (se não tiver tema). O áudio é musicas/escolha_<id>.mp3
+// musicaEntrada: { inicio: segundos } música da fala de entrada dele, no lugar da de escolha e do tema. O áudio é musicas/entrada_<id>.mp3
+// musicaUltimate: { inicio: segundos } música da cena final (ultimate) e da tela de resultado depois dela. O áudio é musicas/ultimate_<id>.mp3
+// musicaEspecial: { inicio: segundos, trecho: n } música que entra no trecho n da cena do especial (0 é o primeiro) e some quando ela acaba.
+//   O áudio é musicas/especial_<id>.mp3 (ou .ogg, .wav, .m4a), tocado a partir de inicio (src/temas.js)
+//   batida: { trecho: n, em: segundos } a batida forte da música, que cai junto com o começo do trecho n
 // voz: som do narrador ao escolher     postura: animação de quando está parado de longe
 // capa: { cor, comprimento } põe uma capa de pano (comprimento em metros, para 1.80 de altura).
 export const PERSONAGENS = [
@@ -30,6 +36,7 @@ export const PERSONAGENS = [
     raio: 'Heat Vision', cor: '#9fc4ff', corRaio: '#ff2414', capa: { cor: '#2b2d3a', comprimento: 1.2 },
     poderes: { olhos: true, heroi: true, investida: true, resistencia: 0.8, sopro: 'Sopro Congelante' },
     especial: { nome: 'Fúria de Aço', cena: 'aco' }, voz: 'vozes/dedos.mp3',
+    musicaEscolha: { inicio: 0 }, musicaEspecial: { inicio: 0, trecho: 0, batida: { trecho: 6, em: 10.7 } }, // os arquivos já vêm cortados; a batida cai na explosão
     visual: { pele: '#e0ab86', cabelo: '#2a201c', penteado: 'curto', camisa: '#2f3340', detalhe: '#c9ced8', calca: '#2f3340', sapato: '#23252e', porte: 1.2 },
   },
   {
@@ -46,6 +53,7 @@ export const PERSONAGENS = [
     raio: 'Rugido Violeta', cor: '#8a3cff', corRaio: '#7a2bff', espada: { cor: '#7a2bff' }, repouso: 'maoNaEspada',
     poderes: { fogo: true, trovao: 'Passo do Trovão' },
     especial: { nome: 'Tempestade Final', cena: 'tempestade' }, voz: 'vozes/boris.mp3',
+    musicaEscolha: { inicio: 0 }, musicaEntrada: { inicio: 0 }, musicaUltimate: { inicio: 0 }, // os arquivos já vêm cortados
     visual: { pele: '#e6b596', cabelo: '#1d1c22', penteado: 'curto', camisa: '#e6e6ee', detalhe: '#6d5a9c', calca: '#3b3866', sapato: '#23222a', porte: 1 },
   },
 ];

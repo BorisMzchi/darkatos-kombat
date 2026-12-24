@@ -1,6 +1,8 @@
 // Materiais realistas do cenário: texturas de foto (texturas/) aplicadas sem costura em pedras, chão, mar, marcas e destroços.
 import * as THREE from 'three';
 export const tempo = { value: 0 }; // relógio do vento e das ondas
+/** para shaders com a cor já pronta de tela: converte para luz, que é o que a imagem em HDR espera (src/pos.js) */
+export const TELA = 'gl_FragColor=linearToOutputTexel(sRGBTransferEOTF(gl_FragColor));';
 const carregador = new THREE.TextureLoader(), guardadas = {};
 export function textura(nome, cor = true) {
   if (guardadas[nome]) return guardadas[nome];
@@ -114,14 +116,4 @@ export function lasca(sem) {
   const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; const cortes = Array.from({ length: 7 }, (_, i) => new THREE.Vector3(hs(i, sem, 1) - 0.5, hs(i, sem, 2) - 0.5, hs(i, sem, 3) - 0.5).normalize()), v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); cortes.forEach((n, k) => { const d = v.dot(n), l = 0.5 + hs(k, sem, 5) * 0.3; if (d > l) v.addScaledVector(n, l - d); }); v.multiplyScalar(0.94 + ruido3(v.x * 3 + sem, v.y * 3, v.z * 3) * 0.16); p.setXYZ(i, v.x * 1.15, v.y * 0.85, v.z); }
   g.deleteAttribute('uv'); g.computeVertexNormals(); return g;
-}
-
-/** quatro nuvens de poeira (alfa) com luz de cima (vermelho), geradas uma vez */
-export function fumaca() {
-  const T = 128, D = new Uint8Array(T * 2 * T * 2 * 4);
-  for (let q = 0; q < 4; q++) {
-    const alt = (x, y) => { const X = (x / T - 0.5) * 2, Y = (y / T - 0.5) * 2, r = Math.hypot(X, Y); let n = 0, a = 0.5, f = 2.2; for (let o = 0; o < 4; o++) { n += ruido3(X * f + q * 13, Y * f + 7, o * 5 + q) * a; a *= 0.5; f *= 2.1; } return Math.max(0, 1 - r * 1.08 + (n - 0.47) * 1.5 * (1 - r * r * 0.5)) * (r < 1 ? 1 : 0); };
-    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const h = alt(x, y), l = 0.62 + (h - alt(x - 3, y + 5)) * 1.5 + (y / T - 0.5) * 0.3, i = (((q >> 1) * T + y) * T * 2 + (q & 1) * T + x) * 4; D[i] = D[i + 1] = D[i + 2] = Math.max(0, Math.min(255, l * 255)); const b = Math.min(x, y, T - 1 - x, T - 1 - y) / 6; D[i + 3] = 255 * Math.min(1, b, h * 1.9); }
-  }
-  const t = new THREE.DataTexture(D, T * 2, T * 2); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }

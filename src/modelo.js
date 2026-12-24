@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { Capa } from './capa.js';
+import { mola, assenta, diferenca, paraGiro, tempoJunta, exagero, pesoGolpe, alcanca, Baque, dobrar, Pes, curvarColuna, clavicula } from './movimento.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 const G = Math.PI / 180;
@@ -75,9 +76,13 @@ const P = {
   joelhada: { hips: [-6, 10, 0], spine: [22, 0, 0], head: [-10, -8, 0], armL: [-70, 0, -10], foreL: [-60, 0, 0], armR: [-70, 0, 10], foreR: [-60, 0, 0], legL: [18, 0, 6], shinL: [18, 0, 0], footL: [30, 0, 0], legR: [-108, 0, -2], shinR: [118, 0, 0], footR: [40, 0, 0] },
   chute: { hips: [-26, 62, 0], spine: [4, -10, 0], head: [18, -46, 0], armL: [20, 0, 50], foreL: [-50, 0, 0], armR: [10, 0, -60], foreR: [-40, 0, 0], legL: [22, 0, 6], shinL: [10, 0, 0], footL: [0, 0, 0], legR: [-62, 0, -78], shinR: [4, 0, 0], footR: [40, 0, 0] },
   preChute: { hips: [-10, 40, 0], spine: [6, -6, 0], head: [6, -34, 0], armL: [-30, 0, 40], foreL: [-80, 0, 0], armR: [16, 0, -40], foreR: [-80, 0, 0], legL: [8, 0, 6], shinL: [22, 0, 0], footL: [-10, 0, 0], legR: [-84, 0, -34], shinR: [104, 0, 0], footR: [30, 0, 0] },
+  preCruzado: { hips: [6, -42, 0], spine: [8, -24, 4], head: [-4, 58, 0], armL: [-62, 0, 6], foreL: [-104, 0, -10], armR: [-14, 40, -58], foreR: [-92, 0, 0], legL: [-42, 0, 12], shinL: [50, 0, 0], footL: [-6, 0, 0], legR: [6, 0, -16], shinR: [48, 0, 0], footR: [-46, 0, 0] },
+  cruzado: { hips: [8, 38, 0], spine: [6, 34, -4], head: [-6, -58, 0], armL: [-40, 0, 16], foreL: [-118, 0, 0], armR: [-84, 62, -30], foreR: [-76, 0, 0], legL: [-46, 0, 14], shinL: [56, 0, 0], footL: [-10, 0, 0], legR: [14, 0, -14], shinR: [34, 0, 0], footR: [-52, 0, 0] },
   gancho: { hips: [-8, 34, 0], spine: [-14, 20, 0], head: [-8, -34, 0], armL: [20, 0, 30], foreL: [-90, 0, 0], armR: [-158, 0, 12], foreR: [-22, 0, 0], legL: [10, 0, 10], shinL: [8, 0, 0], footL: [30, 0, 0], legR: [-44, 0, -8], shinR: [80, 0, 0], footR: [30, 0, 0] },
   atingido: { hips: [-14, 14, 0], spine: [-22, 10, 6], head: [-26, -10, 8], armL: [-40, 0, 46], foreL: [-34, 0, 0], armR: [-26, 0, -56], foreR: [-28, 0, 0], legL: [-30, 0, 12], shinL: [40, 0, 0], footL: [6, 0, 0], legR: [4, 0, -14], shinR: [34, 0, 0], footR: [0, 0, 0] },
   atingido2: { hips: [16, -14, 0], spine: [34, -10, -6], head: [24, 10, -8], armL: [-46, 0, 20], foreL: [-60, 0, 0], armR: [-52, 0, -20], foreR: [-54, 0, 0], legL: [-30, 0, 12], shinL: [50, 0, 0], footL: [6, 0, 0], legR: [-8, 0, -14], shinR: [44, 0, 0], footR: [0, 0, 0] },
+  atingidoLado: { hips: [-4, 28, 0], spine: [-6, 24, -10], head: [-8, 40, -14], armL: [-50, 0, 40], foreL: [-60, 0, 0], armR: [-20, 0, -44], foreR: [-50, 0, 0], legL: [-24, 0, 12], shinL: [40, 0, 0], footL: [-4, 0, 0], legR: [2, 0, -16], shinR: [40, 0, 0], footR: [-14, 0, 0] },
+  atingidoPerna: { hips: [20, 12, 7], spine: [12, 6, 6], head: [-6, 6, -4], armL: [-34, 0, 44], foreL: [-46, 0, 0], armR: [-30, 0, -50], foreR: [-40, 0, 0], legL: [-66, 0, 10], shinL: [88, 0, 0], footL: [-24, 0, 0], legR: [-22, 0, -14], shinR: [66, 0, 0], footR: [-30, 0, 0] },
   arremessado: { hips: [-72, 0, 0], spine: [18, 0, 0], head: [22, 0, 0], armL: [-82, 0, 34], foreL: [-22, 0, 0], armR: [-92, 0, -28], foreR: [-16, 0, 0], legL: [-46, 0, 12], shinL: [34, 0, 0], footL: [30, 0, 0], legR: [-30, 0, -10], shinR: [16, 0, 0], footR: [30, 0, 0] },
   caido: { hips: [-88, 0, 0], spine: [0, 0, 0], head: [6, 12, 0], armL: [-8, 0, 62], foreL: [-14, 0, 0], armR: [-6, 0, -48], foreR: [-24, 0, 0], legL: [-4, 0, 14], shinL: [6, 0, 0], footL: [30, 0, 0], legR: [-26, 0, -8], shinR: [48, 0, 0], footR: [20, 0, 0] },
   vitoria: { hips: [0, -10, 0], spine: [-6, 0, 0], head: [-8, 10, 0], armL: [16, 0, 40], foreL: [-96, 0, -20], armR: [-172, 0, -10], foreR: [-10, 0, 0], legL: [-4, 0, 12], shinL: [4, 0, 0], footL: [0, 0, -8], legR: [-4, 0, -12], shinR: [4, 0, 0], footR: [0, 0, 8] },
@@ -154,7 +159,7 @@ const P = {
 };
 const JUNTAS = ['hips', 'spine', 'head', 'armL', 'foreL', 'armR', 'foreR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'];
 
-// animações prontas (Universal Animation Library, Quaternius, CC0), já convertidas por ferramentas/animacoes.mjs
+// animações prontas (Universal Animation Library, Quaternius, CC0, e Tripo Studio), já convertidas por ferramentas/animacoes.mjs
 const CLIPES = {};
 try { const d = await (await fetch(new URL('./animacoes.json', import.meta.url))).json(); for (const n in d.clipes) CLIPES[n] = { ...d.clipes[n], q: Float32Array.from(d.clipes[n].q) }; } catch (e) { console.error('Sem as animações prontas', e); }
 export const duracao = (n) => CLIPES[n]?.dur || 1;
@@ -164,6 +169,17 @@ const PESO = { hips: 1.35, spine: 1.15, head: 0.8, armL: 1, armR: 1, foreL: 0.82
 // versões espelhadas: troca esquerda e direita ("chute_m" chuta com a outra perna)
 const TROCA = JUNTAS.map((n) => JUNTAS.indexOf(/L$/.test(n) ? n.slice(0, -1) + 'R' : /R$/.test(n) ? n.slice(0, -1) + 'L' : n));
 for (const k of Object.keys(P)) P[k + '_m'] = Object.fromEntries(JUNTAS.map((n, i) => { const a = P[k][JUNTAS[TROCA[i]]]; return [n, [a[0], -a[1], -a[2]]]; }));
+
+/** olha a pose do impacto e diz com que parte do corpo o golpe acerta (membro), em que altura (zona) e para que lado o golpe vai (lado) */
+const vistos = new Map();
+export function lerGolpe(anim) {
+  if (vistos.has(anim)) return vistos.get(anim); const [an, i0, im] = anim, c = new Corpo({ altura: 1.8 }), ver = (t) => { c.animar(typeof an === 'string' ? { clipe: an, t } : { quadros: an, t }, 1, 30); c.raiz.updateMatrixWorld(true); const o = {}; for (const n of ['handL', 'handR', 'foreL', 'foreR', 'footL', 'footR', 'shinL', 'shinR', 'head']) o[n] = c.j[n].getWorldPosition(V()); return o; };
+  const a = ver(im * 0.6 + i0 * 0.4), b = ver(im), reto = (n) => b[n].distanceTo(b[{ hand: 'fore', foot: 'shin' }[n.slice(0, 4)] + n.slice(-1)]) ; let m = 'head', nota = -9;
+  const nome = typeof an === 'string' ? '' : an.find((q) => Math.abs(q[0] - im) < 0.01)?.[1] || '', so = /^cotovelo/.test(nome) ? /^fore/ : /^joelh/.test(nome) ? /^shin/ : /^(ombrada|cabecada)/.test(nome) ? /^head/ : /^Chute/.test(an) ? /^foot/ : /^(chute|bicuda|sola|pisao|rasteira|machado|voadora|lado)/.test(nome) ? /^foot/ : nome ? /^(hand|head)/ : /^hand/; // cotovelada, joelhada e cabeçada não esticam o braço nem a perna
+  for (const n in b) { const p = b[n], pe = /^(foot|shin)/.test(n); if (!so.test(n)) continue; const v = p.distanceTo(a[n]), s = p.z + v * 0.35 + (pe ? 0.25 : 0) - (n === 'head' ? 0.12 : 0) + (/^(fore|shin)/.test(n) ? -0.05 : 0); if (s > nota) { nota = s; m = n; } }
+  const y = b[m].y, dx = b[m].x - a[m].x, r = { membro: m, y, zona: /^cabecada/.test(nome) || /^Jab/.test(an) || (y > 1.28 && !/^(joelh|ombrada)/.test(nome)) ? 'cabeca' : y > 0.62 || m[0] !== 'f' || m.startsWith('fore') ? 'corpo' : 'perna', lado: Math.abs(dx) > 0.05 ? Math.sign(dx) : /R$/.test(m) ? 1 : -1, varre: Math.abs(dx) > 0.28, reto: /^(hand|foot)/.test(m) && reto(m) > 0 };
+  vistos.set(anim, r); return r;
+}
 
 /* ---------- esqueleto de controle (altura 1.8) ---------- */
 function criarEsqueleto(porte) {
@@ -324,6 +340,14 @@ async function carregarGLB(url, giro, clarear = 1, olhos = null) {
       }
       alinha[n] = q; porOsso.set(o, n);
     }
+    // ossos do meio do caminho: o resto da coluna, o pescoço, as clavículas e a ponta dos pés acompanham o movimento
+    const extra = (o, n) => { if (o && o !== cena && !porOsso.has(o)) { porOsso.set(o, n); alinha[n] = new THREE.Quaternion(); } }, sobe = (o, ate) => { const L = []; while (o && o !== ate && o !== cena) { L.unshift(o); o = o.parent; } return o === ate ? L : []; };
+    if (achados.spine && achados.head) {
+      const L = sobe(achados.head.parent, achados.spine), tronco = [achados.spine, ...L.filter((o) => !/neck/i.test(o.name))], N = tronco.length;
+      if (N > 1) { alinha.coluna = new THREE.Quaternion(); tronco.forEach((o, i) => { const n = 'coluna' + (i + 1) / N; porOsso.set(o, n); alinha[n] = new THREE.Quaternion(); }); } L.filter((o) => /neck/i.test(o.name)).forEach((o) => extra(o, 'pescoco'));
+      for (const s of 'LR') { const o = achados['arm' + s].parent; if (!tronco.includes(o) && tronco.includes(o.parent)) extra(o, 'ombro' + s); }
+    }
+    for (const s of 'LR') extra(achados['foot' + s]?.children.find((o) => /toe|ball/i.test(o.name) && !/end/i.test(o.name)), 'dedos' + s);
     // percorre do pai para o filho guardando a rotação original de cada nó
     const lista = [];
     cena.traverse((o) => { if (!o.isMesh || o.children.length) lista.push({ o, junta: porOsso.get(o), mundo: o.getWorldQuaternion(new THREE.Quaternion()), atual: new THREE.Quaternion() }); });
@@ -338,18 +362,19 @@ async function carregarGLB(url, giro, clarear = 1, olhos = null) {
 }
 
 /* ---------- corpo completo ---------- */
-const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _v = V(), _e = new THREE.Euler();
+const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qx = new THREE.Quaternion(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _v = V(), _e = new THREE.Euler();
 
 export class Corpo {
   constructor(cfg) {
     this.cfg = cfg;
     this.raiz = new THREE.Group();
-    this.j = criarEsqueleto(cfg.visual?.porte ?? 1);
+    this.j = criarEsqueleto(cfg.visual?.porte ?? 1); this.ombro = { L: this.j.armL.position.clone(), R: this.j.armR.position.clone() };
     this.miolo = new THREE.Group(); this.miolo.add(this.j.hips);
     this.miolo.scale.setScalar(cfg.altura / 1.8);
     this.raiz.add(this.miolo);
     this.nome = 'parado'; this.fase = 0; this.yPe = 0; this.glb = null; this.aviso = '';
-    this.q = {}; this.de = {}; for (const n of JUNTAS) { this.q[n] = new THREE.Quaternion(); this.de[n] = new THREE.Quaternion(); }
+    this.q = {}; this.w = {}; this.de = {}; this.dw = {}; for (const n of JUNTAS) { this.q[n] = new THREE.Quaternion(); this.w[n] = V(); this.de[n] = V(); this.dw[n] = V(); } // giro e velocidade de cada junta; de e dw = sobra da pose anterior
+    this.baque = new Baque(); this.pes = new Pes(); this.clav = { L: new THREE.Quaternion(), R: new THREE.Quaternion() };
   }
   async montar() {
     await this.#acessorios();
@@ -377,44 +402,62 @@ export class Corpo {
     for (const n in this.ancoras) { const g = this.ancoras[n]; this.miolo.worldToLocal((this.glb?.ossos[n] || this.j[n]).getWorldPosition(g.position)); this.j[n].getWorldQuaternion(g.quaternion).premultiply(inv); }
   }
   // rotação de uma junta numa pose parada, num clipe { clipe, t, laco } ou numa sequência { quadros: [[tempo, pose], ...], t }
-  #alvo(pose, i, n, q) {
+  #alvo(pose, i, n, q, t = pose.t) {
     const nc = pose.clipe?.replace(/_m$/, '');
     if (nc && CLIPES[nc]) {
-      const m = nc !== pose.clipe; if (m) i = TROCA[i]; const c = CLIPES[nc], t = /_Loop$/.test(pose.clipe) ? ((pose.t % c.dur) + c.dur) % c.dur : Math.min(c.dur, Math.max(0, pose.t)), f = t / c.dur * (c.n - 1), a = Math.min(c.n - 1, Math.floor(f)), b = Math.min(c.n - 1, a + 1);
+      const m = nc !== pose.clipe; if (m) i = TROCA[i]; const c = CLIPES[nc], tc = /_Loop$/.test(pose.clipe) ? ((t % c.dur) + c.dur) % c.dur : Math.min(c.dur, Math.max(0, t)), f = tc / c.dur * (c.n - 1), a = Math.min(c.n - 1, Math.floor(f)), b = Math.min(c.n - 1, a + 1);
       this.yClipe = c.y[a] + (c.y[b] - c.y[a]) * (f - a); q.fromArray(c.q, (a * 13 + i) * 4).slerp(_q3.fromArray(c.q, (b * 13 + i) * 4), f - a); if (m) { q.y = -q.y; q.z = -q.z; } return q;
     }
     if (pose.quadros) {
-      const k = pose.quadros; let a = 0; while (a < k.length - 2 && pose.t >= k[a + 1][0]) a++; const [t0, p0] = k[a], [t1, p1] = k[a + 1], u = Math.min(1, Math.max(0, (pose.t - t0) / (t1 - t0)));
-      this.#alvo(p0, i, n, q); return q.slerp(this.#alvo(p1, i, n, new THREE.Quaternion()), k[a + 1][2] === 'seco' ? 1 - (1 - u) ** 3 : u * u * (3 - 2 * u));
+      const k = pose.quadros; let a = 0; while (a < k.length - 2 && t >= k[a + 1][0]) a++; const [t0, p0] = k[a], [t1, p1] = k[a + 1], u = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+      this.#alvo(p0, i, n, q); return q.slerp(this.#alvo(p1, i, n, new THREE.Quaternion()), pose.golpe ? u : u * u * (3 - 2 * u));
     }
     const a = (P[pose] || P.parado)[n]; return q.setFromEuler(_e.set(a[0] * G, a[1] * G, a[2] * G));
   }
   /** pose: nome em P, clipe ou sequência; rapidez: quanto maior, mais seco; extra: ajustes somados em graus */
   animar(pose, dt, rapidez = 14, noChao = true, extra = null) {
     const solto = typeof pose === 'string', chave = solto ? pose : pose.clipe || pose.quadros.map((x) => x[1].clipe || x[1]).join();
-    if (chave !== this.chave) { this.chave = chave; this.tMix = 0; this.durMix = Math.min(0.24, Math.max(0.045, 2.4 / rapidez)); for (const n of JUNTAS) this.de[n].copy(this.q[n]); }
-    this.tMix += dt; this.nome = chave; this.fase += dt; this.yClipe = null; const m = Math.min(1, this.tMix / this.durMix), mm = m * m * (3 - 2 * m);
+    const nova = chave !== this.chave || pose.golpe?.novo, g = pose.golpe, yMix = 4 / Math.min(0.24, Math.max(0.045, 2.4 / rapidez)); this.chave = this.nome = chave; this.fase += dt; this.yClipe = null; this.baque.atualizar(dt);
     JUNTAS.forEach((n, i) => {
-      const x = extra?.[n]; this.#alvo(pose, i, n, _q);
+      const x = extra?.[n]; this.#alvo(pose, i, n, _q, g ? tempoJunta(n, g) : pose.t);
+      if (g) { const s = exagero(n, g); if (s) { diferenca(this.#alvo(pose, i, n, _q2, g.iw), this.#alvo(pose, i, n, _qx, g.im), _v).multiplyScalar(s).clampLength(0, 0.28); _q.premultiply(paraGiro(_v, _q2)); } }
       if (x) { if (solto) { const a = (P[pose] || P.parado)[n]; _q.setFromEuler(_e.set((a[0] + x[0]) * G, (a[1] + x[1]) * G, (a[2] + x[2]) * G)); } else _q.premultiply(_q2.setFromEuler(_e.set(x[0] * G, x[1] * G, x[2] * G))); }
-      if (solto) this.q[n].slerp(_q, 1 - Math.exp(-dt * rapidez * PESO[n])); else this.q[n].copy(this.de[n]).slerp(_q, mm);
-      this.j[n].quaternion.copy(this.q[n]);
+      const q = this.q[n], w = this.w[n];
+      if (solto) { if (!rapidez) w.set(0, 0, 0); else mola(q, w, _q, 2 * rapidez * PESO[n], dt); this.de[n].set(0, 0, 0); this.dw[n].set(0, 0, 0); }
+      else { // o embalo da pose anterior continua e vai sumindo, em vez de um corte
+        const de = this.de[n], dw = this.dw[n]; if (nova) { diferenca(_q, q, de); dw.copy(w).clampLength(0, 14); } assenta(de, dw, yMix, dt); _q.premultiply(paraGiro(de, _q2)); if (dt > 0) diferenca(q, _q, w).divideScalar(dt).clampLength(0, 40); q.copy(_q);
+      }
+      this.j[n].quaternion.copy(q); this.baque.aplicar(n, this.j[n].quaternion);
     });
-    this.j.hips.position.y = 0.96;
+    const soco = g ? alcanca(g) : 0; curvarColuna(this.j.spine.quaternion, this.j.spine.position);
+    for (const s of 'LR') { const o = this.j['arm' + s], c = clavicula(s, o.quaternion, g?.membro === 'hand' + s ? soco : 0, this.clav[s]), b = this.ombro[s]; o.position.copy(b).sub(_v.set(b.x - Math.sign(b.x) * 0.04, 0, 0)).add(_v.applyQuaternion(c)); }
+    this.j.hips.position.set(0, 0.96, 0);
     this.miolo.updateMatrixWorld(true);
     // encosta no chão o ponto mais baixo do corpo
     let alvoY = 0;
     if (noChao) {
       const y0 = this.raiz.position.y, s = this.cfg.altura / 1.8; let min = 9;
       for (const [n, r] of [['footL', 0.08], ['footR', 0.08], ['hips', 0.14], ['head', 0.03], ['shinL', 0.08], ['shinR', 0.08]]) min = Math.min(min, (this.j[n].getWorldPosition(_v).y - y0) / s - r);
+      for (const L of 'LR') min = Math.min(min, (this.j['foot' + L].localToWorld(_v.set(0, -0.07, 0.1)).y - y0) / s - 0.01); // a ponta do pé também não fura o chão
       alvoY = this.yClipe === null ? -min : Math.max(this.yClipe, -min); // no clipe, os dois pés podem sair do chão
     }
     this.yPe += (alvoY - this.yPe) * (1 - Math.exp(-dt * (this.yClipe === null ? 25 : 45)));
     this.j.hips.position.y = 0.96 + this.yPe;
     this.j.hips.updateMatrixWorld(true);
+    this.pes.atualizar(this, dt, noChao, /(Jog|Sprint)_/.test(chave), g ? pesoGolpe(g) : null);
+    // no impacto, o punho ou o pé vai até o corpo do rival em vez de parar no ar
+    if (g?.mira && soco > 0.01) { const L = g.membro.slice(-1), pe = g.membro[0] === 'f', A = pe ? ['leg', 'shin', 'foot'] : ['arm', 'fore', 'hand'], p = this.j[g.membro].getWorldPosition(V()), d = V().subVectors(g.mira, p).clampLength(0, 0.42).multiplyScalar(soco); dobrar(this.j[A[0] + L], this.j[A[1] + L], this.j[A[2] + L], p.add(d), false); }
     if (this.glb) this.#copiarParaGLB();
     this.capa?.atualizar(dt);
     if (this.ancoras) { this.#moverAncoras(); this.espada?.atualizar(dt); this.miolo.updateMatrixWorld(true); }
+  }
+  /** giro, no mundo, de um osso que só existe no modelo: parte da coluna, pescoço, clavícula ou dedos do pé */
+  #osso(n, q) {
+    const j = this.j, m = (o, x) => j[o].getWorldQuaternion(x);
+    if (n.startsWith('coluna')) return q.slerpQuaternions(m('hips', _qa), m('spine', _qb), +n.slice(6)); if (n === 'pescoco') return q.slerpQuaternions(m('spine', _qa), m('head', _qb), 0.5);
+    const L = n.slice(-1); if (n.startsWith('ombro')) return m('spine', q).multiply(this.clav[L]);
+    m('foot' + L, q); const f = _v.set(0, 0, 1).applyQuaternion(q).y, alt = (j['foot' + L].localToWorld(_v.set(0, -0.07, 0.1)).y - this.raiz.position.y) / (this.cfg.altura / 1.8), toca = Math.min(1, Math.max(0, 1 - (alt - 0.03) / 0.09)); // com o calcanhar no ar, os dedos continuam no chão
+    return f < 0 ? q.multiply(_qa.setFromEuler(_e.set(-Math.min(0.95, Math.asin(Math.min(1, -f))) * toca, 0, 0))) : q;
   }
   #copiarParaGLB() {
     const { rig, base } = this.glb, raizInv = this.miolo.getWorldQuaternion(new THREE.Quaternion()).invert();
@@ -427,7 +470,7 @@ export class Corpo {
     for (const x of rig.lista) {
       const pai = x.pai ? x.pai.atual : _q2.identity();
       if (x.fixo) {
-        _q.copy(raizInv).multiply(this.j[x.junta].getWorldQuaternion(new THREE.Quaternion())).multiply(x.fixo);
+        _q.copy(raizInv).multiply(this.j[x.junta] ? this.j[x.junta].getWorldQuaternion(new THREE.Quaternion()) : this.#osso(x.junta, new THREE.Quaternion())).multiply(x.fixo);
         x.o.quaternion.copy(pai).invert().multiply(_q);
         x.atual.copy(_q);
       } else x.atual.copy(pai).multiply(x.o.quaternion);

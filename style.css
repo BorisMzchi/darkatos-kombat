@@ -134,9 +134,10 @@ body.final #fim{background:#0000;place-items:end center;padding-bottom:4vh}body.
 #combos kbd.f,#combos kbd.t{background:#bfe4ff}#combos kbd.c{background:#ffd9c2}#combos kbd.u,#combos kbd.b{background:#ffab78}#combos kbd.k{background:#ffe36b}#combos kbd.h{background:#c9a6ff}
 #combos li{padding:3px 4px}#combos .regras span{min-width:78px}
 
-/* botões do controle de Xbox */
+/* botões do controle: Xbox (bt) e PlayStation (ps) */
 .xb{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:26px;min-width:26px;margin:0 1px;vertical-align:middle;font:700 17px/1 'Barlow Condensed',sans-serif;text-shadow:none;color:#fff;background:#2b2b33;border-radius:50%;box-shadow:inset 0 -2px 0 #0004,inset 0 2px 0 #ffffff40}
 .xb.btA{background:#107c10}.xb.btB{background:#d13438}.xb.btX{background:#0f6cbd}.xb.btY{background:#ffc20e;color:#17142b}
+.xb.psA,.xb.psB,.xb.psX,.xb.psY{font-family:'Segoe UI Symbol','Apple Symbols',sans-serif}.xb.psA{color:#8fb4ff}.xb.psB{color:#ff7b7b}.xb.psX{color:#f59ad6}.xb.psY{color:#4fe0b8}.xb.pal{padding:0 7px}
 .xb.omb{min-width:36px;height:22px;font-size:15px;border-radius:10px 10px 4px 4px}.xb.gat{min-width:32px;font-size:15px;border-radius:12px 12px 5px 5px}
 .xb.ana{background:#4a4a55;border:3px solid #1b1b22;font-size:14px;box-shadow:none}.xb.aperta{outline:2px solid #ff8a3c}.xb.mini{font-size:13px}
 .xb.cruz{border-radius:4px;background:linear-gradient(#1b1b22,#1b1b22) center/9px 100% no-repeat,linear-gradient(#1b1b22,#1b1b22) center/100% 9px no-repeat;box-shadow:none}.xb.cruz::before{content:'';width:9px;height:9px;background:#ff8a3c;translate:0 -8px;clip-path:polygon(50% 0,100% 100%,0 100%)}

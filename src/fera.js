@@ -22,7 +22,7 @@ export class Fera {
       fragmentShader: `uniform float t,a,nasce; uniform vec3 cor; varying vec3 q,vn,vv; float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);} float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0,1);return mix(mix(mix(h(i),h(i+e.yxx),f.x),mix(h(i+e.xyx),h(i+e.yyx),f.x),f.y),mix(mix(h(i+e.xxy),h(i+e.yxy),f.x),mix(h(i+e.xyy),h(i+e.yyy),f.x),f.y),f.z);}
         void main(){ if(n(q*4.+3.)>nasce*1.1) discard; float b=1.-abs(dot(normalize(vn),normalize(vv))); float veio=abs(n(q*3.+vec3(0.,t*2.,-t*5.))-.5); float e=smoothstep(.09,.0,veio)+smoothstep(.45,.85,b);
         ${pele ? 'if(q.y>-.2){ vec2 w=vec2(atan(q.x,q.y)*3.2,q.z*5.); w.x+=.5*mod(floor(w.y),2.); vec2 f=fract(w)-vec2(.5,0.); e+=.55*smoothstep(.12,.0,abs(length(f)-.62)); } else e+=.45*smoothstep(.3,.12,abs(fract(q.z*3.2)-.5));' : ''}
-        vec3 c=mix(cor*.55,vec3(.93,.86,1.),clamp(e${chifre ? '+.7' : ''},0.,1.)); gl_FragColor=vec4(c,a*clamp(.9+e,0.,1.));\n#include <colorspace_fragment>\n }` });
+        vec3 c=mix(cor*.55,vec3(.93,.86,1.),clamp(e${chifre ? '+.7' : ''},0.,1.)); c*=1.+.7*clamp(e,0.,1.); gl_FragColor=vec4(c,a*clamp(.9+e,0.,1.));\n#include <colorspace_fragment>\n }` });
     const corpo = mat(false), osso = mat(true), couro = mat(false, true), poe = (pai, g, m = corpo) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = 5; pai.add(x); return x; };
     const grupo = (pai, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y, z); pai.add(o); return o; }, marca = (pai, p) => { const o = new THREE.Object3D(); o.position.set(...p); pai.add(o); this.pontas.push(o); return o; };
     // corpo comprido: um tubo refeito a cada quadro, com escamas em cima e placas na barriga

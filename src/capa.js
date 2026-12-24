@@ -34,7 +34,7 @@ export class Capa {
     this.#desenhar();
   }
   passo(h) {
-    this.t += h; const P = this.p, A = this.ant, j = this.corpo.j, atrito = Math.exp(-h * 2.6), y0 = 0.03;
+    this.t += h; const P = this.p, A = this.ant, j = this.corpo.j, atrito = Math.exp(-h * 2.6) * Math.min(2, h / (this.hAntes || h)), y0 = 0.03; this.hAntes = h; // o pano anda igual mesmo com quadros de durações diferentes
     const costas = c.set(0, 0, -1).applyQuaternion(this.corpo.raiz.quaternion);
     for (let i = COL; i < P.length; i++) {
       const p = P[i], q = A[i], l = Math.floor(i / COL), k = i % COL; a.subVectors(p, q).multiplyScalar(atrito); q.copy(p); p.add(a);

@@ -9,10 +9,13 @@ import { IA, NIVEIS } from './ia.js';
 import { Torre } from './torre.js';
 import { Entrada, ESQUEMAS, TECLAS, TECLAS_J1, TECLAS_J2, controles } from './entrada.js';
 import { Especial } from './especial.js';
-import { FOGO, novaBola, labareda, andarFogo } from './fogo.js';
+import { FOGO, novaBola, labareda } from './fogo.js';
+import { novoTiro, vestirTiro, novoLaser, luzes } from './energia.js';
+import { Pos } from './pos.js';
 import { limparFinal } from './finais.js';
 import { Vitrine } from './vitrine.js';
-import { ligarSom, tocar, mudo, som, falar, carregarVoz, carregarDublagem, dizer, calar, duracaoFala, volume, musica, listarMusicas } from './som.js';
+import { ligarSom, tocar, mudo, som, falar, carregarVoz, carregarDublagem, dizer, calar, duracaoFala, volume, musica, listarMusicas, adiantar } from './som.js';
+import { prepararMusica, tocarMusica } from './temas.js';
 import { ROTEIRO, falaPara, quemComeca } from './falas.js';
 
 import { ESTILOS } from './golpes.js';
@@ -22,8 +25,8 @@ const PASSO = 1 / 60, calmo = matchMedia('(prefers-reduced-motion: reduce)').mat
 const render = new THREE.WebGLRenderer({ canvas: $('#tela'), antialias: true, powerPreference: 'high-performance' });
 render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
 const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(58, 1, 0.1, 1500), cam2 = cam.clone();
-let escala = Math.min(devicePixelRatio, 1.75);
-function medir() { render.setPixelRatio(escala); render.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); const alt = innerHeight * escala * 0.9; fx.brilho.m.material.uniforms.alt.value = alt; fx.poeira.m.material.uniforms.alt.value = alt; }
+let escala = Math.min(devicePixelRatio, 1.75); const imagem = new Pos(render, calmo); // imagem em HDR com clarão de lente
+function medir() { render.setPixelRatio(escala); render.setSize(innerWidth, innerHeight, false); imagem.medir(); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); const alt = innerHeight * escala * 0.9; fx.brilho.m.material.uniforms.alt.value = alt; fx.poeira.m.material.uniforms.alt.value = alt; }
 
 const arena = new Arena(cena), cenario = cena.children.filter((o) => !o.isLight && o !== arena.sol.target), hemi = cena.children.find((o) => o.isHemisphereLight), contra = new THREE.PointLight('#fff', 0, 12); cena.add(contra);
 cena.environment = reflexo(render); cena.onBeforeRender = () => { cena.environmentIntensity = hemi.intensity * 0.32; }; // o reflexo escurece junto com a luz do ambiente
@@ -38,8 +41,8 @@ const jogo = window.jogo = {
   combo(quem, cmd, nome) { if (!nome) return; this.aviso(quem, nome.toUpperCase() + '!'); quem.ki = Math.min(REGRAS.ki, quem.ki + 3); },
   aviso(quem, txt) { const e = $('#golpe'); e.textContent = txt; e.style.color = quem === this.l[0] ? '#fff' : '#ffc4b8'; e.className = quem === this.l[0] ? 'j1' : 'j2'; reanimar(e); },
   projetil(de, pos, vel, bola = 0) {
-    const fogo = !!de.pod.fogo; const laser = !!de.pod.olhos && !bola; let m = (fogo ? this.livresF : laser ? this.livresL : this.livres).pop(); if (!m) { if (laser) m = novoLaser(de.corR); else if (fogo) m = novaBola(); else m = new THREE.Mesh(fx.projG, new THREE.MeshBasicMaterial({ color: '#fffdf0' })); }
-    m.scale.setScalar(laser ? 1 : fogo ? (bola ? 0.3 + bola * 0.5 : 0.24) : bola ? 0.3 + bola * 0.35 : 0.17); m.position.copy(pos); if (laser) m.lookAt(pos.clone().add(vel)); cena.add(m); const cor = fogo ? FOGO.cor : de.corR; if (!fogo && !laser) m.material.color.set(de.cfg.corUI ? cor : '#fffdf0'); this.projeteis.push({ de, m, vel, bola, t: 0, fogo, laser, cor }); fx.brilho.solta(pos, V(), fx.cor(cor), 1.2, 0.1);
+    const fogo = !!de.pod.fogo; const laser = !!de.pod.olhos && !bola; let m = (fogo ? this.livresF : laser ? this.livresL : this.livres).pop(); if (!m) { if (laser) m = novoLaser(de.corR); else if (fogo) m = novaBola(); else m = novoTiro(); }
+    if (fogo) m.scale.setScalar(bola ? 0.3 + bola * 0.5 : 0.24); m.position.copy(pos); if (!fogo) m.lookAt(pos.clone().add(vel)); cena.add(m); const cor = fogo ? FOGO.cor : de.corR; if (!fogo && !laser) vestirTiro(m, cor, bola ? 0.3 + bola * 0.35 : 0.16, bola ? 3.4 + bola * 2 : 2.4); this.projeteis.push({ de, m, vel, bola, t: 0, fogo, laser, cor }); fx.brilho.solta(pos, V(), fx.cor(cor), 1.2, 0.1);
   },
   // a fala feita para este rival, se já foi gravada; senão a comum, desde que não cite outro lutador
   evento(l, ev) { const id = l.cfg.id, r = l.alvo?.cfg.id, f = falaPara(id, ev, r); if (f?.base && duracaoFala(id, f.evento)) return f.evento; const c = ROTEIRO[id]?.falas.find((x) => x.evento === ev); return c?.rival && c.rival !== r ? null : ev; },
@@ -59,10 +62,8 @@ const jogo = window.jogo = {
 };
 jogo.livres = []; jogo.livresF = []; jogo.livresL = [];
 const guardar = (p) => { p.m.removeFromParent(); (p.fogo ? jogo.livresF : p.laser ? jogo.livresL : jogo.livres).push(p.m); };
-// disparo curto de laser: dois riscos paralelos, um de cada olho
-const riscoG = new THREE.CylinderGeometry(1, 1, 1, 8).rotateX(Math.PI / 2), novoLaser = (cor) => { const g = new THREE.Group(); for (const s of [1, -1]) for (const [r, l, c, o] of [[0.026, 1.5, '#fff1ea', 1], [0.06, 1.75, cor, 0.6]]) { const m = new THREE.Mesh(riscoG, new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o === 1, fog: false })); m.scale.set(r, r, l); m.position.x = s * 0.055; g.add(m); } return g; };
 
-// opções da partida, escolhidas depois dos lutadores: [valor, nome]; a lista de músicas cresce com o que houver em musicas/, menos os temas dos lutadores
+// opções da partida, escolhidas depois dos lutadores: [valor, nome]; a lista de músicas cresce com o que houver em musicas/, menos os temas e as músicas próprias dos lutadores
 const OPCOES = {
   rounds: [[1, '1 round'], [3, 'Melhor de 3'], [5, 'Melhor de 5']],
   tempo: [[30, '30 segundos'], [60, '60 segundos'], [99, '99 segundos'], [180, '3 minutos'], [0, 'Sem limite']],
@@ -70,7 +71,7 @@ const OPCOES = {
   controles: [['tt', 'Dois no teclado']], // só com dois jogadores; cresce com os controles ligados
 };
 const escolha = { luta: { rounds: 3, tempo: 99, musica: 'sorteio' }, p: [0, 1], nivel: 'normal', dois: false, fotos: [], extra: null };
-try { const s = JSON.parse(localStorage.luta || '{}'); if (NIVEIS[s.nivel]) escolha.nivel = s.nivel; if (NIVEIS[s.nivelLuta]) escolha.nivelLuta = s.nivelLuta; for (const k of ['rounds', 'tempo']) if (OPCOES[k].some(([v]) => v === s.luta?.[k])) escolha.luta[k] = s.luta[k]; if (typeof s.luta?.musica === 'string') escolha.luta.musica = s.luta.musica; for (const k in som.vol) if (s.vol?.[k] >= 0 && s.vol[k] <= 1) som.vol[k] = s.vol[k]; if (['teclado', 'controle'].includes(s.verCombos)) escolha.verCombos = s.verCombos; if (ESQUEMAS[s.esquema]) entrada.esquema = s.esquema; if (s.p?.every((i) => PERSONAGENS[i])) escolha.p = s.p; } catch { /* sem armazenamento */ }
+try { const s = JSON.parse(localStorage.luta || '{}'); if (NIVEIS[s.nivel]) escolha.nivel = s.nivel; if (NIVEIS[s.nivelLuta]) escolha.nivelLuta = s.nivelLuta; for (const k of ['rounds', 'tempo']) if (OPCOES[k].some(([v]) => v === s.luta?.[k])) escolha.luta[k] = s.luta[k]; if (typeof s.luta?.musica === 'string') escolha.luta.musica = s.luta.musica; for (const k in som.vol) if (s.vol?.[k] >= 0 && s.vol[k] <= 1) som.vol[k] = s.vol[k]; if (ESQUEMAS[s.esquema]) entrada.esquema = s.esquema; if (s.p?.every((i) => PERSONAGENS[i])) escolha.p = s.p; } catch { /* sem armazenamento */ }
 const elenco = [...PERSONAGENS]; for (const c of elenco) carregarVoz(c.voz); for (const id in ROTEIRO) carregarDublagem(id, ROTEIRO[id].falas);
 
 /* ---------- interface ---------- */
@@ -114,8 +115,8 @@ function pintarMenu() {
   });
   $('#etapa').textContent = etapa === 0 ? (escolha.dois ? 'Jogador 1, escolha' : 'Escolha seu lutador') : etapa === 1 ? (escolha.dois ? 'Jogador 2, escolha' : 'Escolha o rival') : 'Prepare a luta'; $('#menu').classList.toggle('pronto', etapa === 3); $('#menu').classList.toggle('torre', !!escolha.torre && etapa === 0); $('#menu').classList.toggle('partida', etapa === 2); $('#menu').classList.toggle('inicio', etapa < 0); document.querySelectorAll('#nivel button').forEach((b) => { b.hidden = escolha.nivel === 'treino'; });
   $('#nivel').style.visibility = escolha.dois ? 'hidden' : ''; $('#nivel span').textContent = NIVEIS[escolha.nivel].nome;
-  const x = entrada.controle, [ant, prox] = document.querySelectorAll('#nivel button'); ant.textContent = x ? '◂ LB' : '◂ Q'; prox.textContent = x ? 'RB ▸' : 'E ▸';
-  $('#verControles').textContent = x ? 'Y  Controles' : 'Controles';
+  const x = entrada.controle, [ant, prox] = document.querySelectorAll('#nivel button'); ant.textContent = x ? (entrada.ps ? '◂ L1' : '◂ LB') : '◂ Q'; prox.textContent = x ? (entrada.ps ? 'R1 ▸' : 'RB ▸') : 'E ▸';
+  $('#verControles').textContent = x ? (entrada.ps ? '△' : 'Y') + '  Controles' : 'Controles';
   $('#teclas').innerHTML = x ? `<kbd class="xbox">${xb('A')}</kbd>Escolher<kbd class="xbox">${xb('B')}</kbd>Voltar` : '<kbd>Setas</kbd>Mover<kbd>Enter</kbd>Escolher<kbd>Esc</kbd>Voltar';
 }
 function apontar(i) {
@@ -123,10 +124,12 @@ function apontar(i) {
   if (elenco[i] && escolha.p[l] !== i) { escolha.p[l] = i; clearTimeout(espera); espera = setTimeout(() => { vestindo[l] = vestirMenu(l); }, 90); }
   pintarMenu();
 }
+const prepararLutador = (c) => { for (const t of ['entrada', 'especial', 'ultimate']) prepararMusica(t, c); }; // músicas próprias dele
 function confirmar() {
   if (etapa > 1 || etapa < 0) return; $('#recado').textContent = ''; const l = etapa; ligarSom(); tocar('escolhe'); clearTimeout(espera);
   if (!elenco[cur]) escolha.p[l] = Math.floor(Math.random() * elenco.length);
   if (jogo.l[l]?.cfg !== elenco[escolha.p[l]]) vestindo[l] = vestirMenu(l);
+  prepararLutador(elenco[escolha.p[l]]);
   if (!dizer('narrador', elenco[escolha.p[l]].id)) falar(elenco[escolha.p[l]].voz); salvar(); if (escolha.torre) { clarao(0.35); return torre.escolher(elenco[escolha.p[0]].id); } etapa++; clarao(0.35); if (etapa === 1) { cur = escolha.p[1]; $('#grade').children[cur].focus(); } pintarMenu();
   if (etapa === 2) { if (escolha.nivel === 'treino') mostrarVS(); else { listarControles(); $('#irLuta').focus(); } }
 }
@@ -156,7 +159,7 @@ function pintarPartida() { $('#opControles').hidden = !escolha.dois; $('#quemJog
 function trocarPartida(b, d) { const k = b.dataset.o, L = OPCOES[k], i = Math.max(0, L.findIndex(([v]) => v === escolha.luta[k])); escolha.luta[k] = L[(i + d + L.length) % L.length][0]; if (k === 'controles') escolheuControles = true; ligarSom(); salvar(); pintarPartida(); }
 for (const b of botoesP) { b.onpointermove = () => { if (document.activeElement !== b) b.focus(); }; b.onfocus = () => { if (etapa === 2) tocar('menu'); }; b.onclick = () => { if (etapa !== 2) return; if (b.dataset.o) trocarPartida(b, 1); else mostrarVS(); }; }
 listarMusicas().then((L) => {
-  const M = L.filter((u) => !PERSONAGENS.some((p) => p.tema === u)).map((u) => { const n = u.slice(8).replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); return [u, n[0].toUpperCase() + n.slice(1)]; });
+  const M = L.filter((u) => !PERSONAGENS.some((p) => p.tema === u) && !/^musicas\/(escolha|entrada|especial|ultimate)_/i.test(u)).map((u) => { const n = u.slice(8).replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); return [u, n[0].toUpperCase() + n.slice(1)]; });
   if (M.length) OPCOES.musica.unshift(['sorteio', 'Sorteada'], ...M); if (!OPCOES.musica.some(([v]) => v === escolha.luta.musica)) escolha.luta.musica = OPCOES.musica[0][0]; pintarPartida(); // o arquivo escolhido pode ter saído da pasta
 });
 function mudarNivel(d) { if (escolha.nivel === 'treino' || escolha.dois || escolha.torre) return; const n = Object.keys(NIVEIS).filter((x) => x !== 'treino'); escolha.nivel = n[(n.indexOf(escolha.nivel) + d + n.length) % n.length]; tocar('menu'); salvar(); pintarMenu(); }
@@ -175,7 +178,7 @@ const torre = jogo.torre = new Torre($('#torre'), {
   sair: () => { irEtapa(-1); INICIO.find((b) => b.dataset.a === 'torre').focus(); }, escolher: () => abrirModo(false, false, true),
 });
 function lutarTorre() {
-  jogo.andar = torre.luta; escolha.dois = escolha.torre = false; escolha.p = [indice(jogo.andar.eu), jogo.andar.chefe ? escolha.p[1] : indice(jogo.andar.rival.id)]; torre.fechar();
+  jogo.andar = torre.luta; escolha.dois = escolha.torre = false; escolha.p = [indice(jogo.andar.eu), jogo.andar.chefe ? escolha.p[1] : indice(jogo.andar.rival.id)]; torre.fechar(); for (const l of [0, 1]) prepararLutador(cfgDe(l));
   vestindo = [0, 1].map((l) => (jogo.l[l]?.cfg === cfgDe(l) ? null : vestirMenu(l)));
   if (jogo.andar.chefe) vestindo[1] = vestindo[1].then(() => { fotosChefe[jogo.andar.eu] ||= foto(jogo.l[1].corpo); }); mostrarVS();
 }
@@ -226,7 +229,7 @@ function salao(dt) {
 function voltarArena() {
   for (const o of cenario) o.visible = true; arena.reiniciar(); const sh = arena.sol.shadow, sc = sh.camera; sc.left = sc.bottom = -26; sc.right = sc.top = 26; sh.normalBias = 0.12; sc.updateProjectionMatrix(); arena.sol.intensity = 2.6; hemi.intensity = 1.5; contra.intensity = 0;
 }
-function salvar() { try { localStorage.luta = JSON.stringify({ p: escolha.p.map((i) => Math.min(i, PERSONAGENS.length - 1)), nivel: escolha.nivel, nivelLuta: escolha.nivelLuta, vol: som.vol, luta: escolha.luta, esquema: entrada.esquema, verCombos: escolha.verCombos }); } catch { /* sem armazenamento */ } }
+function salvar() { try { localStorage.luta = JSON.stringify({ p: escolha.p.map((i) => Math.min(i, PERSONAGENS.length - 1)), nivel: escolha.nivel, nivelLuta: escolha.nivelLuta, vol: som.vol, luta: escolha.luta, esquema: entrada.esquema }); } catch { /* sem armazenamento */ } }
 
 const vez = [0, 0];
 async function vestirMenu(lado) {
@@ -239,17 +242,30 @@ function posarMenu() { jogo.l.forEach((l, i) => { const s = i ? 1 : -1; l.reset(
 
 // música de fundo: a escolhida na tela da partida. O tema de um lutador só toca nas cenas dele: fala de entrada, ataque especial, ultimate e vitória
 const sortearTrilha = () => { const k = escolha.luta.musica, L = OPCOES.musica.map(([v]) => v).filter((v) => v && v !== 'sorteio'); return (k === 'sorteio' ? L[Math.floor(Math.random() * L.length)] : k) || null; };
+// a música do especial (src/temas.js) vale mais que tudo: entra no trecho marcado da cena, vai até o fim dela e some aos poucos
+const SOME = 2.5; // segundos para sumir depois da cena
 function reger() {
+  const final = document.body.classList.contains('final');
+  if (final && jogo.cine && jogo.fase !== 'menu' && tocarMusica('ultimate', jogo.cine.a.cfg, jogo.pausado ? 0.3 : jogo.fase === 'fim' ? 0.6 : 1)) { jogo.musicaEsp = null; return; } // a do ultimate vale mais que a do especial
+  let volta = false; const c = jogo.cine, m = c?.a.cfg.musicaEspecial; if (m && c.i >= m.trecho && jogo.cineMusica !== c) { jogo.cineMusica = c; jogo.musicaEsp = c.a.cfg; volta = true; } if (c) jogo.fimCena = jogo.t; // uma vez por cena
+  if (m?.batida && jogo.cineMusica === c && jogo.cineBatida !== c && (c.i >= m.batida.trecho || final)) { jogo.cineBatida = c; if (jogo.musicaEsp) adiantar(m.batida.em); } // o golpe que mata troca o último trecho pela cena final
+  if (jogo.musicaEsp && jogo.fase !== 'menu') { const some = 1 - (jogo.t - jogo.fimCena) / SOME; if (some > 0 && (!c || c === jogo.cineMusica) && tocarMusica('especial', jogo.musicaEsp, some * (jogo.pausado ? 0.3 : jogo.fase === 'fim' ? 0.6 : 1), volta)) return; jogo.musicaEsp = null; }
   const foco = document.activeElement?.dataset, primeira = OPCOES.musica.map(([v]) => v).find((v) => v && v !== 'sorteio');
   if (!$('#opcoes').hidden && foco?.v === 'musica') return musica(jogo.trilha || primeira || PERSONAGENS.find((p) => p.tema)?.tema || null); // amostra ao ajustar o volume
-  if (jogo.fase === 'menu') return musica(etapa === 2 && foco?.o === 'musica' ? (escolha.luta.musica === 'sorteio' ? primeira : escolha.luta.musica) || null : null); // amostra ao escolher
-  const final = document.body.classList.contains('final'), venceu = (jogo.fase === 'fim' || (jogo.fase === 'ko' && jogo.tFase > 2)) && !jogo.empate ? jogo.vencedor : null, dono = jogo.cine?.a || (jogo.fase === 'intro' ? jogo.quemFala : venceu);
+  if (jogo.fase === 'menu') {
+    if (etapa === 2 && foco?.o === 'musica') return musica((escolha.luta.musica === 'sorteio' ? primeira : escolha.luta.musica) || null); // amostra ao escolher
+    // a do lutador sob o cursor; ao escolher o rival, a do seu continua até outro ser confirmado
+    const L = etapa < 0 ? [] : etapa === 0 ? [elenco[cur]] : etapa === 1 ? [elenco[cur], elenco[escolha.p[0]]] : [elenco[escolha.p[1]]]; if (!L.some((e) => e && tocarMusica('escolha', e, 1))) musica(null); return;
+  }
+  const venceu = (jogo.fase === 'fim' || (jogo.fase === 'ko' && jogo.tFase > 2)) && !jogo.empate ? jogo.vencedor : null, dono = jogo.cine?.a || (jogo.fase === 'intro' ? jogo.quemFala : venceu);
+  if (jogo.fase === 'intro' && dono && tocarMusica('entrada', dono.cfg, jogo.pausado ? 0.3 : 0.6)) return;
   if (dono?.cfg.tema) return musica(dono.cfg.tema, jogo.pausado ? 0.3 : jogo.cine ? (final ? 0.5 : 0.7) : 0.5);
+  if (jogo.fase === 'intro' && dono && tocarMusica('escolha', dono.cfg, jogo.pausado ? 0.3 : 0.6)) return; // quem não tem tema nem música de entrada entra com a música da escolha
   musica(jogo.trilha, jogo.pausado ? 0.3 : final ? 0 : jogo.cine || jogo.fase === 'intro' ? 0.45 : jogo.fase === 'luta' ? 1 : 0.6, !jogo.trilhaNova); if (jogo.trilha) jogo.trilhaNova = false; // na cena final, silêncio; depois das cenas, continua de onde parou
 }
 // começa uma luta nova: zera o placar de rounds. As opções valem até o fim da luta, mesmo se mudarem na pausa
 function comecar() {
-  const [a, b] = jogo.l; if (!a || !b) return; ligarSom(); tocar('gongo'); musica(null); jogo.trilha = sortearTrilha(); jogo.trilhaNova = true;
+  const [a, b] = jogo.l; if (!a || !b) return; ligarSom(); tocar('gongo'); musica(null); jogo.trilha = sortearTrilha(); jogo.trilhaNova = true; jogo.musicaEsp = jogo.cineMusica = null;
   $('#menu').hidden = $('#fim').hidden = $('#painel').hidden = true; $('#hud').hidden = false; document.activeElement?.blur();
   jogo.dois = escolha.dois && !jogo.demo; const A = jogo.andar; jogo.nivel = A?.nivel || escolha.nivel; jogo.treino = !jogo.dois && !!NIVEIS[jogo.nivel].parado; Object.assign(jogo, { vit: [0, 0], round: 1, alvo: jogo.treino ? 1 : (escolha.luta.rounds + 1) / 2, limite: jogo.treino ? null : escolha.luta.tempo || null, pausado: false });
   ['.p1', '.p2'].forEach((s, i) => { const e = $(s), l = jogo.l[i]; e.style.setProperty('--c', l.cfg.corUI || l.cfg.cor); $('.nome', e).textContent = (jogo.dois ? `J${i + 1} ` : '') + l.cfg.nome; $('img', e).src = (i && A?.chefe ? fotosChefe[A.eu] : escolha.fotos[escolha.p[i]]) || ''; });
@@ -267,10 +283,12 @@ function iniciarRound() {
   const rounds = jogo.alvo > 1, ultimo = rounds && jogo.vit.every((v) => v === jogo.alvo - 1), fala = !rounds ? 'prontos' : ultimo ? 'round_final' : 'round_' + NUMERO[jogo.round], anuncio = rounds ? Math.max(1.5, duracaoFala('narrador', fala) - 0.5) : 1.2; jogo.introFim = t + anuncio; jogo.anuncio = anuncio;
   jogo.roteiroI.push([t, () => { if (jogo.quemFala) soltarCam(); jogo.quemFala = null; $('#legenda').textContent = ''; letreiro(!rounds ? 'Prontos?' : ultimo ? 'Round final' : 'Round ' + jogo.round, anuncio - 0.1); dizer('narrador', fala); }]);
 }
-// desenha os botões do Xbox com a cara do controle: xb('RT + X'). ↑ e ↓ são o analógico esquerdo, LS e RS os analógicos, + sem espaço fica junto
+// desenha os botões com a cara do controle: xb('RT + X'). Os textos usam sempre os nomes do Xbox; com um controle da Sony, saem como R2 + □. ↑ e ↓ são o analógico esquerdo, LS e RS os analógicos, + sem espaço fica junto
 const XB = { '↑': ['ana', '↑', 'analógico esquerdo para cima'], '↓': ['ana', '↓', 'analógico esquerdo para baixo'], LS: ['ana', 'L', 'analógico esquerdo'], RS: ['ana', 'R', 'analógico direito'], L3: ['ana aperta', 'L', 'apertar o analógico esquerdo'], R3: ['ana aperta', 'R', 'apertar o analógico direito'], CRUZ: ['cruz', '', 'direcional para cima'], '☰': ['mini', '☰', 'Menu'], '⧉': ['mini', '⧉', 'View'] };
-const xb = (t) => t.replace(/(?<![\wÀ-ú])(?:LB|RB|LT|RT|LS|RS|L3|R3|CRUZ|[ABXY])(?![\wÀ-ú])|[↑↓☰⧉]/g, (b) => { const [c, l, nome] = XB[b] || [b.length > 1 ? (b[1] === 'T' ? 'gat' : 'omb') : 'bt' + b, b, b]; return `<i class="xb ${c}" role="img" aria-label="${nome}">${l}</i>`; });
-// mostra os comandos do aparelho que está em uso: teclado ou controle de Xbox
+const PS = { A: ['psA', '✕', 'xis'], B: ['psB', '○', 'bola'], X: ['psX', '□', 'quadrado'], Y: ['psY', '△', 'triângulo'], LB: ['omb', 'L1', 'L1'], RB: ['omb', 'R1', 'R1'], LT: ['gat', 'L2', 'L2'], RT: ['gat', 'R2', 'R2'], '☰': ['omb pal', 'Options', 'Options'], '⧉': ['omb pal', 'Create', 'Create'] };
+const deQuemE = () => (jogo.dois && jogo.fase !== 'menu' ? entradas[combosDe] : entrada); // na pausa com dois jogadores, os botões são do controle de quem se vê a lista
+const xb = (t) => t.replace(/(?<![\wÀ-ú])(?:LB|RB|LT|RT|LS|RS|L3|R3|CRUZ|[ABXY])(?![\wÀ-ú])|[↑↓☰⧉]/g, (b) => { const [c, l, nome] = (deQuemE().ps && PS[b]) || XB[b] || [b.length > 1 ? (b[1] === 'T' ? 'gat' : 'omb') : 'bt' + b, b, b]; return `<i class="xb ${c}" role="img" aria-label="${nome}">${l}</i>`; });
+// mostra os comandos do aparelho que está em uso: teclado ou controle
 let dicaDe = null;
 function dica(forcar) {
   if (!forcar && dicaDe === entrada.controle) return; const c = dicaDe = entrada.controle, t = ESQUEMAS[entrada.esquema].t, p = (jogo.l[0].pod.sopro || jogo.l[0].pod.agarrao || jogo.l[0].pod.trovao || 'onda explosiva').toLowerCase(), d = (k, v) => `<kbd>${c ? xb(k) : k}</kbd>${v}`;
@@ -290,15 +308,15 @@ function pintarCombos() {
 }
 function abaPainel(q) { document.querySelectorAll('#abas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.aba === q)); $('#combos').hidden = $('#comoVer').hidden = q !== 'combos'; if (q !== 'combos') $('#deQuem').hidden = true; $('#esquemas').hidden = $('#tabelas').hidden = q === 'combos'; if (q === 'combos') pintarCombos(); }
 document.querySelectorAll('#abas button').forEach((b) => { b.onclick = () => { abaPainel(b.dataset.aba); tocar('escolhe'); }; });
-document.querySelectorAll('#comoVer button').forEach((b) => { b.onclick = () => { escolha.verCombos = verAgora = b.dataset.v; salvar(); pintarCombos(); tocar('escolhe'); }; });
+document.querySelectorAll('#comoVer button').forEach((b) => { b.onclick = () => { escolha.verCombos = verAgora = b.dataset.v; pintarCombos(); tocar('escolhe'); }; });
 const verDe = (i) => { combosDe = i; verAgora = entradas[i].pad === -1 ? 'teclado' : 'controle'; }, donoTeclado = () => (Object.keys(entrada.teclas).length ? 0 : Object.keys(entrada2.teclas).length ? 1 : 0);
 document.querySelectorAll('#deQuem button').forEach((b, i) => { b.onclick = () => { verDe(i); pintarCombos(); }; });
 addEventListener('keydown', (e) => { if (e.code === 'Tab' && ['intro', 'luta'].includes(jogo.fase) && !jogo.pausado) { e.preventDefault(); if (!e.repeat) pausar(true); } });
-// controle de Xbox nos menus; nas janelas, anda para o botão mais próximo naquela direção
+// controle nos menus; nas janelas, anda para o botão mais próximo naquela direção
 function menuControle() {
-  const antes = entrada.controle, m = entrada.menu(); if (!m) return; document.body.classList.add('controle'); ligarSom();
+  const m = entrada.menu(); if (!m) return; document.body.classList.add('controle'); ligarSom();
   const raiz = ['#opcoes', '#painel', '#fim', '#torre', '#menu'].map((x) => $(x)).find((e) => !e.hidden); if (!raiz) return;
-  if (raiz.id === 'menu') { if (!antes) pintarMenu(); acaoMenu(m); return; }
+  if (raiz.id === 'menu') { acaoMenu(m); return; }
   if (raiz.id === 'torre') return acaoTorre(m);
   if (m === 'menu' || m === 'volta') { (raiz.id === 'opcoes' ? $('#fecharOpcoes') : raiz.id === 'painel' ? $('#continuar') : m === 'volta' ? (jogo.andar ? $('#aoMenu') : $('#trocar')) : $('#revanche')).click(); return; }
   andarFoco(raiz, m);
@@ -317,7 +335,7 @@ function andarFoco(raiz, m) {
   for (const b of L) { const [bx, by] = c(b), f = (hor ? bx - x : by - y) * s, l = Math.abs(hor ? by - y : bx - x); if (f > 8 && f + l * 2.5 < nota) { nota = f + l * 2.5; melhor = b; } }
   melhor?.focus();
 }
-function estoura(p, pos) { fx.explosao(pos, p.cor, (p.fogo ? 2.2 : 1.4) + p.bola); if (p.fogo) { labareda(fx, pos, 2, null, 26); fx.onda(pos, FOGO.claro, 6, 0.4); fx.tremor = Math.max(fx.tremor, 0.6); if (pos.y < 2.5) arena.marcar(V(pos.x, 0, pos.z), 2.4, '#2a1a12'); } tocar('blast_forte'); }
+function estoura(p, pos) { fx.explosao(pos, p.cor, (p.fogo ? 2.2 : 1.4) + p.bola); if (p.fogo) { labareda(fx, pos, 1.6, null, 18); fx.onda(pos, FOGO.claro, 6, 0.4); fx.tremor = Math.max(fx.tremor, 0.6); if (pos.y < 2.5) arena.marcar(V(pos.x, 0, pos.z), 2.4, '#2a1a12'); } tocar('blast_forte'); }
 function limparProjeteis() { jogo.projeteis.forEach(guardar); jogo.projeteis.length = 0; }
 function irMenu(e = 0) { limparFinal(jogo); for (const x of entradas) x.ativa = false; jogo.dois = false; jogo.andar = null; combosDe = 0; dividir(); $('#hud').hidden = $('#fim').hidden = $('#painel').hidden = true; $('#menu').hidden = false; limparProjeteis(); arena.reiniciar(); Object.assign(jogo, { fase: 'menu', pausado: false, choque: null, lento: 1, cine: null }); document.body.classList.remove('cine'); posarMenu(); irEtapa(e); }
 function pausar(v, quem = donoTeclado()) { if (!['luta', 'intro'].includes(jogo.fase)) return; jogo.pausado = v; if (jogo.dois) verDe(quem); else combosDe = 0; $('#painel').hidden = !v; if (v) abaPainel('combos'); $('#painelTitulo').textContent = 'Jogo pausado'; $('#sair').hidden = $('#verOpcoes').hidden = false; $('#sair').textContent = jogo.andar ? 'Voltar à torre' : 'Menu principal'; for (const e of entradas) e.limpar(); if (v) $('#continuar').focus(); else document.activeElement?.blur(); }
@@ -326,16 +344,22 @@ jogo.encerrar = () => { jogo.ganhou(jogo.cine.a); document.body.classList.remove
 $('#verControles').onclick = () => { $('#painel').hidden = false; abaPainel('comandos'); $('#painelTitulo').textContent = 'Controles'; $('#sair').hidden = $('#verOpcoes').hidden = true; $('#continuar').focus(); };
 // tabela de comandos, conforme o esquema escolhido
 function tabelaControles() {
-  const t = ESQUEMAS[entrada.esquema].t, m = t.carregar;
+  const t = ESQUEMAS[entrada.esquema].t, m = t.carregar, aparelho = entrada.ps ? 'PlayStation' : 'Xbox'; $('#comoVer [data-v=controle]').textContent = aparelho;
   const basico = [['Mover', 'W A S D', 'LS'], ['Câmera', '', 'RS'], ['Soco e chute. Cada golpe que acerta abre um caminho: veja a aba Combos', 'J e N', 'X e B'], ['Golpe esmagador (cima = alto, baixo = baixo)', 'segure J ou N', 'segure X ou B'], ['Rajada de ki. Segurada: laser contínuo dos olhos, que gasta muito ki (Dedos), várias seguidas (Marcão) ou bola de fogo gigante (Boris)', 'K', 'Y'], ['Passo. Segurado corre, gastando ki', 'Shift', 'A'], ['Defesa (cima = alta, baixo = baixa)', 'L', t.defesa], ['Percepção: desvia sozinho, gastando ki', 'segure H', 'segure ' + t.percep + ' (aperte o analógico)'], ['Subir / descer', 'Espaço / C', t.subir + ' / ' + t.descer], ['Carregar ki', 'U', m], ['Pausa, com a lista de combos', 'Esc ou Tab', '☰ ou CRUZ'], ['Recomeçar o Treino', 'R', '⧉']];
   const segundo = [['Mover', 'Setas'], ['Soco, chute e ki', '1, 2 e 3'], ['Passo', '0'], ['Defesa', '4'], ['Carregar ki', '5'], ['Raio especial', '6'], ['Habilidade', '7'], ['Percepção', '8'], ['Ataque especial', '9'], ['Subir e descer', '+ e Enter'], ['Vingança', 'vírgula (Del)']];
   const tecnicas = [['Ataque especial, com cena (Fúria de Aço, Final Flash, Tempestade Final). No round que fecha a luta, vira Ultimate', '5 barras, 1 por round', 'P', m + ' + B'], ['Raio especial', '3 barras', 'I', m + ' + Y'], ['Habilidade: Sopro Congelante (Dedos), Agarrão (Marcão) ou Passo do Trovão (Boris)', '2 estoques', 'O', m + ' + X'], ['Dragon Dash: voa até o rival', 'ki', 'U + Shift', m + ' + A'], ['Z Burst Dash: surge atrás do rival', '1 barra', 'U + Shift Shift', m + ' + A A'], ['Investida Desaparecedora', '1 barra', 'J + Shift juntos', 'X + A juntos'], ['Perseguir o rival arremessado', 'ki', 'J ou N', 'X ou B'], ['Z Counter: defesa no instante do golpe', 'ki', 'L', t.defesa], ['Super Contra-ataque: apanhando, na hora do golpe', 'grátis', 'W + J', '↑ + X'], ['Escapar do agarrão', 'grátis', 'J várias vezes', 'X várias vezes'], ['Vingança: apanhando, a qualquer hora', '2 estoques', 'F', 'R3 (aperte o analógico)']];
   const linha = (l) => '<tr>' + l.map((x, i) => `<td>${i === l.length - 1 ? xb(x) : x}</td>`).join('') + '</tr>', tab = (nome, cab, ls) => `<table><caption>${nome}</caption><thead><tr>${cab.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${ls.map(linha).join('')}</tbody></table>`;
-  $('#tabelas').innerHTML = tab('Básico', ['Ação', 'Teclado', 'Xbox'], basico) + tab('Técnicas', ['Golpe', 'Custo', 'Teclado', 'Xbox'], tecnicas) + tab('Jogador 2, com os dois no teclado', ['Ação', 'Teclado numérico'], segundo);
+  $('#tabelas').innerHTML = tab('Básico', ['Ação', 'Teclado', aparelho], basico) + tab('Técnicas', ['Golpe', 'Custo', 'Teclado', aparelho], tecnicas) + tab('Jogador 2, com os dois no teclado', ['Ação', 'Teclado numérico'], segundo);
   document.querySelectorAll('#esquemas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.e === entrada.esquema));
 }
 document.querySelectorAll('#esquemas button').forEach((b) => { b.onclick = () => { entrada.esquema = entrada2.esquema = b.dataset.e; salvar(); tabelaControles(); if (jogo.fase !== 'menu') dica(true); tocar('escolhe'); }; });
 tabelaControles();
+// os ícones seguem o aparelho em uso: PlayStation, Xbox ou teclado. Trocar de aparelho desfaz a escolha manual da lista de combos
+let aparelhoAntes = '';
+function seguirAparelho() {
+  const a = entrada.olhar(jogo.pausado || jogo.fase === 'menu' || jogo.fase === 'fim') + entrada2.olhar(); if (a === aparelhoAntes) return; aparelhoAntes = a; escolha.verCombos = null;
+  tabelaControles(); if (!$('#painel').hidden) pintarCombos(); if (jogo.fase === 'menu') pintarMenu(); else if (jogo.treino) dica(true);
+}
 $('#continuar').onclick = () => { if (jogo.pausado) pausar(false); else { $('#painel').hidden = true; if (etapa < 0) INICIO.find((b) => b.dataset.a === 'controles').focus(); else if (etapa === 2) $('#irLuta').focus(); } };
 const TECLA_MENU = { ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', KeyJ: 'ok', Escape: 'volta', KeyQ: 'nivel-', KeyE: 'nivel+' };
 addEventListener('keydown', (e) => {
@@ -366,7 +390,7 @@ function simular(dt) {
   // treino: ki volta rápido e a vida enche 1,5 s depois do último golpe
   if (jogo.treino && jogo.fase === 'luta') for (const l of jogo.l) { if (l.estado === 'livre') l.ki = Math.min(REGRAS.ki, l.ki + 60 * dt); l.hab = REGRAS.habMax; if (l.tCombo < -0.4) l.vida = REGRAS.vida; }
   if (jogo.cine) { jogo.cine.passo(dt); if (!jogo.cine) { document.body.classList.remove('cine'); soltarCam(); } return; }
-  andarFogo(dt); choque(dt, a, b, cmd); a.atualizar(dt, cmd[0]); if (!jogo.cine) b.atualizar(dt, cmd[1]); if (jogo.cine) return;
+  choque(dt, a, b, cmd); a.atualizar(dt, cmd[0]); if (!jogo.cine) b.atualizar(dt, cmd[1]); if (jogo.cine) return;
   for (let i = jogo.projeteis.length - 1; i >= 0; i--) {
     const p = jogo.projeteis[i], o = p.de.alvo, pos = p.m.position; p.t += dt; let fim = p.t > 2.2;
     const passos = 2; for (let k = 0; k < passos && !fim; k++) {
@@ -374,8 +398,9 @@ function simular(dt) {
       if (c.distanceTo(pos) < 0.95 + p.bola * 0.45) { const r = o.receber(p.bola ? { dano: REGRAS.bolaDano * (0.6 + p.bola * 0.6) * p.de.cfg.energia, dir: p.vel.clone().normalize(), tipo: 'forte', lanca: 26, de: p.de } : { dano: (p.dano ?? REGRAS.rajadaDano) * p.de.cfg.energia, dir: p.vel.clone().normalize(), tipo: 'rajada', de: p.de }); if (r === 'acertou' || r === 'defendeu') { fim = true; if (p.bola) { estoura(p, pos); } } }
       else if (pos.y < 0.1 || arena.pedraEm(pos, 0)) { if (p.bola) { estoura(p, pos); } fx.impacto(pos, p.cor, 0.3); if (pos.y < 0.4) fx.po(pos, 0.6); fim = true; }
     }
-    if (p.fogo) { labareda(fx, pos, p.m.scale.x, p.vel, p.bola ? 5 : 2); p.m.rotation.y += dt * 5; }
-    fx.brilho.solta(pos, V(), fx.cor(p.cor), p.laser ? 0.4 : 1.05 + p.bola * 2.2, 0.09); if (fim) { guardar(p); jogo.projeteis.splice(i, 1); }
+    if (p.fogo) labareda(fx, pos, p.m.scale.x, p.vel, p.bola ? 3 : 1);
+    else if (Math.random() < 0.5) fx.fagulhas.solta(pos, p.vel.clone().multiplyScalar(0.25).add(V(Math.random() - 0.5, Math.random() - 0.3, Math.random() - 0.5).multiplyScalar(5)), p.cor, { vida: 0.35, larg: 0.012, g: 6 });
+    if (!p.laser) luzes.pisca(pos, p.cor, 9 + p.bola * 22, 16, 0.05); if (fim) { guardar(p); jogo.projeteis.splice(i, 1); }
   }
   // o relógio para nas cenas, na disputa de raios e enquanto alguém solta o especial
   if (jogo.fase === 'luta' && jogo.tempo !== null && !jogo.choque && a.estado !== 'especial' && b.estado !== 'especial' && (jogo.tempo = Math.max(0, jogo.tempo - dt)) <= 0) jogo.esgotou();
@@ -410,7 +435,7 @@ function choque(dt, a, b, cmd) {
 
 /* ---------- câmera ---------- */
 // uma vista por jogador; a segunda só trabalha com a tela dividida. Cenas, falas, disputa de raios e K.O. usam a tela inteira
-const vistas = [cam, cam2].map((c, i) => ({ cam: c, i, giro: 0, alto: 0, yaw: i ? 0 : Math.PI, pronta: false, plano: '', pos: V(), olha: V() })), qPos = V(), qOlha = V(), soltarCam = () => { for (const v of vistas) v.pronta = false; };
+const vistas = [cam, cam2].map((c, i) => ({ cam: c, i, giro: 0, alto: 0, yaw: i ? 0 : Math.PI, pronta: false, plano: '', pos: V(), olha: V() })), qPos = V(), qOlha = V(), soltarCam = () => { for (const v of vistas) v.pronta = false; }; let tTremor = 0;
 let partida = false; // tela dividida agora?
 function dividir() {
   const d = !!jogo.dois && !jogo.cine && !jogo.choque && (jogo.fase === 'luta' || (jogo.fase === 'intro' && !jogo.roteiroI.length)); if (d === partida) return; partida = d; document.body.classList.toggle('dividido', d); soltarCam();
@@ -440,20 +465,19 @@ function camera(dt, vista = vistas[0]) {
   }
   const f = corte ? 1 : 1 - Math.exp(-dt * k); cPos.lerp(qPos, f); cOlha.lerp(qOlha, corte ? 1 : 1 - Math.exp(-dt * (k + 4))); vista.pronta = true;
   if (jogo.fase !== 'menu') { const p = arena.pedraEm(cPos, 0.2); if (!p) cPos.y = Math.max(0.3, cPos.y); }
-  cam.position.copy(cPos); const t = calmo ? 0 : fx.tremor * 0.35; cam.position.x += (Math.random() - 0.5) * t; cam.position.y += (Math.random() - 0.5) * t; cam.lookAt(cOlha);
+  cam.position.copy(cPos); const t = calmo ? 0 : fx.tremor * 0.35; if (!vista.i) tTremor += dt; cam.position.x += (Math.sin(tTremor * 47) + Math.sin(tTremor * 83 + 2)) * 0.25 * t; cam.position.y += (Math.sin(tTremor * 59 + 1) + Math.sin(tTremor * 71 + 4)) * 0.25 * t; cam.lookAt(cOlha);
   cam.fov += (fov - cam.fov) * (corte ? 1 : 1 - Math.exp(-dt * 7)); cam.aspect = innerWidth / innerHeight / (partida ? 2 : 1); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
 /** desenha a luta: inteira, ou uma metade para cada jogador */
-const meio = V();
+const centro = V();
 function desenharLuta() {
-  const W = innerWidth, H = innerHeight; if (!partida) { arena.desobstruir(cam.position, jogo.fase === 'ko' ? jogo.vencedor.alvo.pos : jogo.l[0].pos); render.render(cena, cam); return; }
+  if (!partida) { arena.desobstruir(cam.position, jogo.fase === 'ko' ? jogo.vencedor.alvo.pos : jogo.l[0].pos); imagem.desenhar(cena, cam); return; }
   // perto um do outro, a mesma sombra serve para as duas metades; longe, cada um tem a sua
-  const [a, b] = jogo.l, juntos = a.pos.distanceTo(b.pos) < 30, w = Math.floor(W / 2); render.setScissorTest(true);
-  vistas.forEach((v, i) => {
-    const l = jogo.l[i]; arena.atualizar(jogo.t, juntos ? meio.lerpVectors(a.pos, b.pos, 0.5) : l.pos); arena.ceu.position.set(l.pos.x, 0, l.pos.z); arena.desobstruir(v.cam.position, l.pos); if (i) fx.virar(v.cam);
-    render.shadowMap.autoUpdate = !(i && juntos); const x = i ? w : 0, larg = i ? W - w : w; render.setViewport(x, 0, larg, H); render.setScissor(x, 0, larg, H); render.render(cena, v.cam);
-  });
-  render.shadowMap.autoUpdate = true; render.setScissorTest(false); render.setViewport(0, 0, W, H);
+  const [a, b] = jogo.l, juntos = a.pos.distanceTo(b.pos) < 30;
+  imagem.desenhar(cena, cam, vistas.map((v, i) => ({ cam: v.cam, x: i / 2, larg: 0.5, antes() {
+    const l = jogo.l[i]; arena.atualizar(jogo.t, juntos ? centro.lerpVectors(a.pos, b.pos, 0.5) : l.pos); arena.ceu.position.set(l.pos.x, 0, l.pos.z); arena.desobstruir(v.cam.position, l.pos); fx.virar(v.cam); render.shadowMap.autoUpdate = !(i && juntos);
+  } })));
+  render.shadowMap.autoUpdate = true;
 }
 
 
@@ -475,25 +499,41 @@ function hud() {
 
 /* ---------- laço ---------- */
 let sobra = 0;
+/* A luta anda em passos fixos de 1/60 s, mas o monitor pode ter 75, 144 ou 165 Hz, e nem a 60 os quadros caem na hora exata. Sem isto, há quadros com nenhum passo e outros com dois, e o lutador treme.
+   Por isso a tela mostra sempre o ponto entre os dois últimos passos; depois de desenhar, tudo volta ao valor real. Quem andou mais que PULO num passo se teletransportou: aparece direto no lugar novo */
+const PULO = 1.8, meio = (ant, v, u) => { if (ant.distanceToSquared(v) < PULO * PULO) v.lerpVectors(ant, v, u); };
+let camAntes = null;
+function guardarPasso() {
+  for (const l of jogo.l) l.guardar(); for (const p of jogo.projeteis) (p.antes ||= V()).copy(p.m.position);
+  const c = jogo.cine; if (c) { if (camAntes?.c !== c) camAntes = { c, pos: V(), olha: V() }; camAntes.pos.copy(c.cam.pos); camAntes.olha.copy(c.cam.olha); } else camAntes = null;
+}
+function entrePassos(u) {
+  const volta = jogo.l.map((l) => l.entre(u, meio)), mexe = (ant, v) => { const real = v.clone(); meio(ant, v, u); volta.push(() => v.copy(real)); };
+  for (const p of jogo.projeteis) if (p.antes) mexe(p.antes, p.m.position);
+  const c = jogo.cine; if (c && camAntes?.c === c) { mexe(camAntes.pos, c.cam.pos); mexe(camAntes.olha, c.cam.olha); }
+  return () => volta.forEach((f) => f());
+}
 function quadro(real, desenhar = true) {
   reger();
   if (jogo.pausado || !jogo.l[0] || !jogo.l[1]) { if (jogo.l[0] && jogo.l[1] && desenhar) desenharLuta(); return; }
   let dt = real; if (jogo.gelo > 0) { jogo.gelo -= real; dt = 0; } dt *= jogo.fase === 'ko' && jogo.lento < 1 ? jogo.lento : 1;
   if (jogo.fase === 'ko' && jogo.lento < 1) jogo.tFase += real * 0.5;
-  if (jogo.fase === 'menu') jogo.t += real; else { sobra += dt; let n = 0; while (sobra >= PASSO && n++ < 5) { sobra -= PASSO; simular(PASSO); } if (n >= 5) sobra = 0; }
-  for (const l of jogo.l) { l.desenhar(dt, jogo.t); if (jogo.fase === 'menu') l.aura.atualizar(real); }
+  if (jogo.fase === 'menu') jogo.t += real; else { sobra += dt; let n = 0; while (sobra >= PASSO && n++ < 5) { sobra -= PASSO; guardarPasso(); simular(PASSO); } if (n >= 5) sobra = 0; }
+  const voltar = jogo.fase === 'menu' ? null : entrePassos(sobra / PASSO);
+  for (const l of jogo.l) { l.desenhar(dt, voltar ? jogo.t - PASSO + sobra : jogo.t); if (jogo.fase === 'menu') l.aura.atualizar(real); }
   dividir(); if (jogo.fase !== 'menu') { camera(real); if (partida) camera(real, vistas[1]); } fx.atualizar(jogo.gelo > 0 ? real * 0.3 : dt || (jogo.fase === 'menu' ? real : 0)); if (jogo.fase !== 'menu') { arena.atualizar(jogo.t, jogo.l[0].pos); hud(); }
   for (const l of jogo.l) if (l.cfg.sombra && l.corpo.raiz.visible) for (const s of [1, -1]) { const p = l.corpo.rosto(s, V()), d = V().subVectors(cam.position, p), n = d.length(); if (d.dot(l.dir) > 0) fx.brilho.agora(p.addScaledVector(d, Math.min(0.3, 0.09 / n)), fx.cor(l.cfg.sombra), 0.16); }
   // brilho nos olhos: com a pose deste quadro já pronta, exatamente sobre a pupila; só a profundidade vem para a frente
   if (jogo.brilhoOlhos) { const { l, tam } = jogo.brilhoOlhos; jogo.brilhoOlhos = null; for (const s of [1, -1]) { const p = l.corpo.rosto(s, V()), d = V().subVectors(cam.position, p), n = d.length(); fx.brilho.agora(p.addScaledVector(d, Math.min(0.3, 0.09 / n)), fx.cor(l.corR), tam); } }
   claro *= Math.exp(-real * 5); $('#flash').style.opacity = claro < 0.02 ? 0 : claro;
   if (desenhar) { if (jogo.fase === 'menu') salao(real); else desenharLuta(); }
+  voltar?.();
 }
 // usado nos testes: avança a luta sem esperar o relógio
 jogo.avancar = (s, desenhar = true) => { for (let i = 1; i < s * 60; i++) quadro(PASSO, false); quadro(PASSO, desenhar); };
 let ultimo = 0, lentos = 0; jogo.auto = true;
 function laco(t) {
-  requestAnimationFrame(laco); const real = Math.min(0.05, (t - ultimo) / 1000 || PASSO); ultimo = t; if (!jogo.auto) return;
+  requestAnimationFrame(laco); const real = Math.min(0.05, (t - ultimo) / 1000 || PASSO); ultimo = t; if (!jogo.auto) return; seguirAparelho();
   if (jogo.pausado || jogo.fase === 'menu' || jogo.fase === 'fim') { menuControle(); for (const e of entradas) { e.pausa = false; if (!jogo.pausado && jogo.fase !== 'menu' && jogo.fase !== 'fim') e.prender(); } } else entradas.forEach((e, i) => { if (e.pausa) { e.pausa = false; entrada.segurarMenu('menu'); if (!jogo.pausado) pausar(true, i); } });
   entradas.forEach((e, i) => { if (e.verLista) { e.verLista = false; if (['intro', 'luta'].includes(jogo.fase) && !jogo.pausado) { entrada.segurarMenu('cima'); pausar(true, i); } } });
   if (entrada.recomecar) { entrada.recomecar = false; if (jogo.treino && jogo.fase === 'luta' && !jogo.pausado) comecar(); }
@@ -506,11 +546,12 @@ function laco(t) {
 // desenha uma vez, escondido atrás do menu, tudo que aparece numa explosão: a placa de vídeo prepara isso agora, e não no meio da luta
 function aquecerTudo() {
   aquecer(render); const vis = cenario.map((o) => o.visible), c = new THREE.PerspectiveCamera(70, 1, 0.1, 900), p = new THREE.Vector3(0, 1, 0); for (const o of cenario) o.visible = true; c.position.set(0, 3, 9); c.lookAt(p); c.updateMatrixWorld();
-  arena.marcar(p, 2); fx.explosao(p, '#ff5533', 2); fx.explosao(p, '#000000', 2); fx.onda(p, '#ffffff', 2, 0.3); fx.pedra(p, 6, 0.6); fx.po(p, 1); fx.atualizar(PASSO); render.render(cena, c);
-  for (const d of fx.dl) d.vida = 0; fx.tremor = 0; fx.atualizar(3); fx.atualizar(PASSO); arena.reiniciar(); cenario.forEach((o, i) => { o.visible = vis[i]; });
+  arena.marcar(p, 2); fx.explosao(p, '#ff5533', 2); fx.explosao(p, '#000000', 2); fx.onda(p, '#ffffff', 2, 0.3); fx.pedra(p, 6, 0.6); fx.po(p, 1); fx.impacto(p, '#ff5533', 1); fx.relampago(p, c.position, '#ffffff'); const L = jogo.l.filter(Boolean), tiros = [novoTiro(), novaBola()]; for (const m of tiros) { m.position.copy(p); cena.add(m); } for (const l of L) { l.rv.mostrar(p, V(0, 0, -1), 5, 0.3, 0); l.aura.alvo = 1; l.aura.atualizar(1); }
+  fx.atualizar(PASSO); fx.atualizar(PASSO); imagem.desenhar(cena, c);
+  for (const l of L) { l.rv.esconder(); l.aura.alvo = 0; l.aura.atualizar(9); } for (const m of tiros) m.removeFromParent(); fx.filmes.apagar(); for (const d of fx.dl) d.vida = 0; fx.tremor = 0; fx.atualizar(3); fx.atualizar(PASSO); arena.reiniciar(); cenario.forEach((o, i) => { o.visible = vis[i]; });
 }
 (async () => {
-  desenharMenu(); INICIO[0].focus(); await Promise.all([vestirMenu(0), vestirMenu(1)]); requestAnimationFrame(laco);
+  for (const p of elenco) prepararMusica('escolha', p); desenharMenu(); INICIO[0].focus(); await Promise.all([vestirMenu(0), vestirMenu(1)]); requestAnimationFrame(laco);
   for (let i = 0; i < PERSONAGENS.length; i++) { const c = await new Corpo(PERSONAGENS[i]).montar(); escolha.fotos[i] = foto(c); cena.add(c.raiz); vitrine.entra(new Lutador(PERSONAGENS[i], c, jogo)); }
   desenharMenu(); if (document.activeElement === document.body && etapa < 0) INICIO[0].focus(); aquecerTudo(); jogo.pronto = true; if (jogo.demo) comecar();
 })();

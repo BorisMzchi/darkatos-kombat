@@ -14,6 +14,8 @@ Abrir o `index.html` com dois cliques não funciona: o navegador bloqueia os mó
 
 Há dois esquemas de controle, no estilo Sparking! ZERO. Troque em **Controles** ou na pausa: **Padrão** ou **Clássico**.
 
+**DualSense e DualShock 4** funcionam direto no Chrome e no Edge, por cabo ou Bluetooth, sem programa extra: ligue o controle e aperte um botão. Os ícones da tela seguem o aparelho em uso, na hora: PlayStation, Xbox ou teclado. Com dois controles ligados, vale o último que foi mexido. Outras marcas aparecem como Xbox. No PlayStation, os botões são (A = ✕, B = ○, X = □, Y = △, LB/RB = L1/R1, LT/RT = L2/R2, Menu = Options, View = Create). Se o controle também mexer o mouse ou apertar teclas, feche a Steam: ela pode usar controles de PlayStation como mouse e teclado na área de trabalho.
+
 | Ação | Teclado | Xbox Padrão | Xbox Clássico |
 |---|---|---|---|
 | Mover / câmera | W A S D / – | Analógicos esquerdo / direito | igual |
@@ -150,14 +152,18 @@ As gravações originais dos amigos ficam em `guardados/dublagem-original/`. As 
 | `src/vitrine.js` | O fundo do menu principal: noite, lutador no meio e rosto gigante; a dupla troca a cada 9 s |
 | `src/astros.js` | A lua e o sol das cenas finais |
 | `src/terra.js` | O planeta Terra que racha e explode |
+| `src/energia.js` | Raios, tiros, laser, aura, fogo, explosões, fagulhas e ondas de choque. As cores saem de `paleta`, a partir da cor de cada lutador |
+| `src/pos.js` | Imagem final: clarão das luzes fortes (`FORCA` e `LIMIAR`, no topo) e ar entortado pelo calor |
 | `src/fogo.js` | Bolas de fogo do Boris (campo `fogo` em `poderes`) |
 | `src/fera.js` | Dragão de raios do especial Tempestade Final |
 | `src/espada.js` | Espada, bainha, óculos e rastro do corte (campos `espada` e `oculos` do elenco) |
-| `src/golpes.js` | Golpes e sequências de cada lutador |
+| `src/movimento.js` | Naturalidade dos movimentos: golpe em cadeia (quadril, tronco, braço, punho), baque de quem apanha, pés presos no chão, coluna e ombros |
+| `src/golpes.js` | Golpes e sequências de cada lutador; `PESO`, no topo, é o tempo extra de preparação e volta dos golpes |
 | `src/especial.js` | Cenas dos ataques especiais (campo `especial` do elenco) |
 | `src/animacoes.json` | Animações prontas, geradas por `ferramentas/animacoes.mjs` |
 | `vozes/` | Narrador dizendo o nome de cada lutador (campo `voz` do elenco) |
 | `guardados/` | Elenco antigo, com Kael, Brasa, Tonelada e Faísca |
+| `src/temas.js` | Músicas da escolha, da entrada, do especial e do ultimate (campos `musicaEscolha`, `musicaEntrada`, `musicaEspecial` e `musicaUltimate` do elenco), com os áudios de `musicas/` |
 | `src/ia.js` | Rival do computador e dificuldades |
 | `src/arena.js`, `src/efeitos.js`, `src/som.js` | Cenário, efeitos e sons |
 | `src/cenario.js` | Materiais realistas (chão, pedra, mar, capim, destroços), com as fotos de `texturas/` (origens em `texturas/CREDITOS.md`) |
@@ -165,7 +171,7 @@ As gravações originais dos amigos ficam em `guardados/dublagem-original/`. As 
 
 ## Créditos
 
-Animações de corrida, socos, quedas e postura: Universal Animation Library 1 e 2, de Quaternius (CC0). Chutes, voo e cenas foram feitos para o jogo.
+Animações de corrida, socos, quedas e postura: Universal Animation Library 1 e 2, de Quaternius (CC0). O jab do Dedos, o chute alto do Marcão e o chute de calcanhar do Boris vêm dos movimentos prontos do Tripo Studio (`box_01`, `front_kick_01` e `front_kick_02`). Os outros chutes, o voo e as cenas foram feitos para o jogo.
 
 ## Combos
 
@@ -177,4 +183,16 @@ O gasto do laser do Dedos fica em `REGRAS`, no `src/lutador.js`: `laserKi` (ki p
 
 As músicas tema ficam em `musicas/` e são ligadas ao lutador pelo campo `tema`, em `src/personagens.js`. O tema só toca nas cenas do lutador: fala de entrada, ataque especial, ultimate e vitória. **Música de fundo:** qualquer outro áudio colocado em `musicas/` (mp3, ogg, wav...) aparece sozinho na tela "Prepare a luta", com o nome do arquivo. "Sorteada" escolhe uma por luta.
 
+**Música da escolha:** toca na tela de escolha com o lutador selecionado, até outro ser selecionado, e volta na entrada dele antes da luta, se ele não tiver `tema` nem música de entrada. O áudio é `musicas/escolha_<id>.mp3`, e o campo do elenco é `musicaEscolha: { inicio: 0 }`, com o segundo da música em que ela começa.
+
+**Música de entrada:** toca na fala de entrada do lutador antes da luta. O áudio é `musicas/entrada_<id>.mp3`, e o campo do elenco é `musicaEntrada: { inicio: 0 }`.
+
+**Música do ultimate:** toca na cena final, a do golpe que fecha a luta, e segue mais baixa na tela de resultado. O áudio é `musicas/ultimate_<id>.mp3`, e o campo do elenco é `musicaUltimate: { inicio: 0 }`.
+
+O Boris tem as três (escolha, entrada e ultimate), em arquivos já cortados e com o volume igualado ao das do Dedos (-18,7 LUFS). Sem o arquivo, fica o som de sempre.
+
+**Música do especial:** toca durante a cena do ataque especial, no lugar do tema, e some aos poucos quando ela acaba. Se o golpe matar, segue pela cena final. Ponha o áudio em `musicas/especial_<id>.mp3` (ex.: `musicas/especial_dedos.mp3`; também vale .ogg, .wav e .m4a) e ajuste o campo `musicaEspecial` do elenco: `inicio` é o segundo da música em que ela começa (1:40 = 100) e `trecho` é a parte da cena em que ela entra, contando do 0 (no Dedos, 0 é o soco que abre a cena, 4 é quando os olhos acendem e 6 é a explosão). O campo opcional `batida` prende um segundo da música ao começo de um trecho da cena. Se o arquivo já estiver cortado, mais curto que `inicio`, ele toca do começo.
+
 Os efeitos ficam em `sons/`: parte são gravações em domínio público (CC0) e parte são áudios enviados pelo Boris, recortados (os originais estão em `guardados/`, e os direitos deles não foram verificados). A lista de origens está em `sons/CREDITOS.md`. Para trocar um, substitua o arquivo de mesmo nome (`punho_1.ogg`, `punho_2.ogg`...). O jogo sorteia uma versão a cada vez; a quantidade de versões fica em `SONS`, no `src/som.js`. As misturas são feitas por `ferramentas/sons.py`.
+
+**Equilíbrio do som:** a constante `MIX`, no topo do `src/som.js`, define o peso de efeitos, vozes e música, antes dos volumes das Opções. Cada grupo tem o próprio compressor, então uma explosão não abaixa a música, e a música abaixa um pouco enquanto alguém fala.

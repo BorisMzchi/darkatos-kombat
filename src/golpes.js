@@ -1,14 +1,17 @@
 // Golpes de cada lutador. Nenhum golpe se repete entre eles.
 // anim: [animação, início, instante do impacto, fim], ou [sequência de poses com o impacto no meio, começo, 0.5, 1]
 // bate = quando acerta, dur = duração, lanca = arremessa, altura = 1 joga para cima e -1 para baixo, gira = volta completa no ar
+// inteiro = movimento capturado que já traz o corpo todo no tempo certo: toca como veio, sem quadril na frente nem exagero
 // "_m" no fim do nome de uma pose ou animação = espelhada (o outro lado do corpo)
 const seq = (...q) => q.map((p, i) => [i / (q.length - 1), p, i === (q.length - 1) / 2 ? 'seco' : 0]);
 const poses = (...q) => [seq(...q), 0.05, 0.5, 1];
-const G = (anim, bate, dur, dano, mais = {}) => ({ anim, bate, dur, dano, ...mais });
+// tempo a mais em todo golpe [até acertar, no total], para a preparação e a volta aparecerem; os números de cada golpe abaixo são sem isso. Os giratórios já preparam com a volta
+export const PESO = { leve: [0.03, 0.04], forte: [0.05, 0.09] };
+const G = (anim, bate, dur, dano, mais = {}) => { const p = mais.lanca ? PESO.forte : PESO.leve; return { anim, bate: bate + (mais.gira ? 0 : p[0]), dur: dur + p[1], dano, ...mais }; };
 
 /* Dedos: punhos pesados, ombro, cabeçada, palmada que faz onda de choque e chutes de peso: solada, joelhada e pisão */
-const jab = G(['Punch_Jab', 0.12, 0.29, 0.62], 0.1, 0.28, 16), direto = G(['Punch_Cross', 0.14, 0.33, 0.78], 0.1, 0.31, 19);
-const jab_m = G(['Punch_Jab_m', 0.12, 0.29, 0.62], 0.1, 0.28, 16), cruzado = G(['Melee_Hook', 0.1, 0.25, 0.4], 0.11, 0.31, 20), cruzado_m = G(['Melee_Hook_m', 0.1, 0.25, 0.4], 0.11, 0.31, 20);
+const jab = G(['Jab_Passo', 0.28, 0.57, 1.1], 0.1, 0.28, 16, { inteiro: true }), direto = G(['Punch_Cross', 0.14, 0.33, 0.78], 0.1, 0.31, 19);
+const jab_m = G(['Punch_Jab_m', 0.12, 0.29, 0.62], 0.1, 0.28, 16), cruzado = G(poses('preCruzado', 'cruzado', 'parado'), 0.11, 0.31, 20), cruzado_m = G(poses('preCruzado_m', 'cruzado_m', 'parado'), 0.11, 0.31, 20);
 const corpo = G(poses('armaD', 'corpo', 'parado'), 0.1, 0.3, 19), corpo_m = G(poses('armaE', 'corpo_m', 'parado'), 0.1, 0.3, 19);
 const ombro = G(poses('prepara', 'ombrada', 'parado'), 0.12, 0.36, 24, { efeito: 'onda' }), cabeca = G(poses('preCabecada', 'cabecada', 'parado'), 0.14, 0.36, 24);
 const ganchao = G(poses('prepara', 'armaD', 'gancho', 'gancho', 'parado'), 0.15, 0.56, 46, { lanca: 30, altura: 1 });
@@ -20,7 +23,7 @@ const diretao = G(['Punch_Cross_m', 0.05, 0.33, 0.9], 0.16, 0.56, 47, { lanca: 3
 const cotovelo = G(poses('armaD', 'cotovelo', 'parado'), 0.09, 0.28, 17), cotovelo_m = G(poses('armaE', 'cotovelo_m', 'parado'), 0.09, 0.28, 17);
 const joelho = G(poses('armaE', 'joelhada', 'parado'), 0.1, 0.3, 20), joelho_m = G(poses('armaD', 'joelhada_m', 'parado'), 0.1, 0.3, 20);
 const rasteira = G(poses('preChute', 'rasteira', 'parado'), 0.12, 0.34, 19), chute = G(poses('preChute', 'chute', 'preChute'), 0.11, 0.32, 19), chute_m = G(poses('preChute_m', 'chute_m', 'preChute_m'), 0.11, 0.32, 19);
-const alto = G(poses('preChute', 'chuteAlto', 'preChute'), 0.12, 0.34, 21), voadora = G(poses('dash', 'voadora', 'preChute'), 0.12, 0.38, 24, { alcance: 0.42 }), costas = G(poses('preCostas', 'costas', 'parado'), 0.1, 0.3, 18);
+const alto = G(['Chute_Lado_Alto', 0.35, 1.02, 2.1], 0.12, 0.34, 21, { inteiro: true }), voadora = G(poses('dash', 'voadora', 'preChute'), 0.12, 0.38, 24, { alcance: 0.42 }), costas = G(poses('preCostas', 'costas', 'parado'), 0.1, 0.3, 18);
 const girado = G(poses('preChute', 'chute', 'preChute'), 0.17, 0.4, 24, { gira: -360 });
 const giratorio = G(poses('preChute', 'preChute', 'chuteAlto', 'preChute', 'parado'), 0.2, 0.6, 47, { lanca: 32, gira: -360 });
 const machado = G(poses('machadoCima', 'machadoCima', 'machadoBaixo', 'machadoBaixo', 'parado'), 0.2, 0.58, 48, { lanca: 30, altura: -1 });
@@ -31,7 +34,7 @@ const mortal = G(poses('prepara', 'machadoCima', 'machadoCima', 'preChute', 'par
 const E = { esp: true, efeito: 'corte' };
 const palma = G(poses('armaD', 'palma', 'parado'), 0.09, 0.27, 16), palma_m = G(poses('armaE', 'palma_m', 'parado'), 0.09, 0.27, 16);
 const frontal = G(poses('joelhada', 'chuteFrente', 'parado'), 0.1, 0.3, 18), frontal_m = G(poses('joelhada_m', 'chuteFrente_m', 'parado'), 0.1, 0.3, 18);
-const lateral = G(poses('preChuteLado', 'chuteLado', 'preChuteLado'), 0.11, 0.33, 20), calcanhar = G(poses('preChuteLado', 'chuteLado', 'preChuteLado'), 0.17, 0.4, 23, { gira: -360 });
+const lateral = G(poses('preChuteLado', 'chuteLado', 'preChuteLado'), 0.11, 0.33, 20), calcanhar = G(['Chute_Calcanhar', 0.15, 0.75, 1.34], 0.14, 0.4, 23, { inteiro: true });
 const talho = G(poses('saque', 'corteLado', 'corteLadoFim'), 0.1, 0.32, 21, { ...E, risco: 0.12 }), volta = G(poses('corteLadoFim', 'corteLado', 'saque'), 0.1, 0.32, 21, { ...E, risco: -0.25 });
 const sobe = G(poses('ergueLado', 'corteSobe', 'corteSobeFim'), 0.1, 0.32, 21, { ...E, risco: 1.1 }), desce = G(poses('alto', 'corteDesce', 'corteDesceFim'), 0.1, 0.32, 22, { ...E, risco: -1.1 });
 const estoca = G(poses('preEstocada', 'estocada', 'estocada'), 0.11, 0.36, 24, { ...E, fio: 86, risco: 0, alcance: 0.42 });

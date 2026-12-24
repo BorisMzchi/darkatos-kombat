@@ -1,6 +1,6 @@
 // O planeta Terra que se parte em pedaços, usado na cena final do Dedos. Fica bem longe da arena (y = 3000).
 import * as THREE from 'three';
-import { textura } from './cenario.js';
+import { textura, TELA } from './cenario.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ale = (a, b) => a + Math.random() * (b - a);
 export const RT = 60, CENTRO = V(0, 3000, 0);
 // contornos simplificados dos continentes, em [longitude, latitude]
@@ -39,7 +39,7 @@ function pedacos(n) {
 /** céu de estrelas para uma esfera de raio 1000 vista por dentro; usa os uniforms t e brilho */
 export const estrelas = (u) => new THREE.ShaderMaterial({ uniforms: u, fog: false, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){ d=position/1000.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec3 d; uniform float t,brilho; ${RUIDO} void main(){ vec3 q=normalize(d)*95.,i=floor(q),f=fract(q)-.5; float s=h3(i); vec3 o=(vec3(h3(i+3.),h3(i+7.),h3(i+11.))-.5)*.5; float e=step(.955,s)*smoothstep(.16*(.4+h3(i+5.)),0.,length(f-o))*(.7+.3*sin(t*2.+s*900.));
-        float nb=smoothstep(.5,.85,fb(normalize(d)*3.+4.)); vec3 c=mix(vec3(.012,.012,.04),vec3(.13,.05,.2),nb*.8)+e*mix(vec3(1.,.85,.7),vec3(.75,.87,1.),h3(i+1.)); gl_FragColor=vec4(c*brilho,1.);}` });
+        float nb=smoothstep(.5,.85,fb(normalize(d)*3.+4.)); vec3 c=mix(vec3(.012,.012,.04),vec3(.13,.05,.2),nb*.8)+e*mix(vec3(1.,.85,.7),vec3(.75,.87,1.),h3(i+1.)); gl_FragColor=vec4(c*brilho,1.); ${TELA}}` });
 
 export class Terra {
   constructor(cena) {
@@ -64,17 +64,17 @@ export class Terra {
             float d=acos(clamp(dot(q,alvo),-1.,1.)),foi=smoothstep(0.,.35,racha*3.6-d); c=mix(c,vec3(.16,.07,.05)*(.6+f),foi*.75*smoothstep(1.7,.2,d-racha*.8));
             float fio=smoothstep(.62,.95,vb+(fb(q*16.)-.5)*.7)+smoothstep(.9,.98,1.-abs(2.*n3(q*7.)-1.))*.8; c=mix(c,quente*1.2,clamp(fio,0.,1.)*foi); c=mix(c,vec3(1.,.93,.7),smoothstep(.3*racha+.02,0.,d)*step(.001,racha)); c+=vec3(.9,.25,.05)*foi*smoothstep(.55,1.,racha)*.35;
             c+=vec3(.25,.6,1.)*pow(1.-abs(dot(n,normalize(vec3(0.,0.,1.)))),3.)*.8*(1.-racha); }
-          gl_FragColor=vec4(c,1.);}` }), 0);
+          gl_FragColor=vec4(c,1.); ${TELA} gl_FragColor.rgb*=1.+2.2*smoothstep(.55,1.,c.r-c.b);}` }), 0); // a lava brilha
     // halo da atmosfera, atrás do planeta
-    this.halo = poe(new THREE.PlaneGeometry(RT * 3, RT * 3), sh({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float racha,ex; void main(){ float r=length(q)*1.5; gl_FragColor=vec4(mix(vec3(.3,.65,1.),vec3(1.,.35,.1),racha),smoothstep(1.17,.98,r)*.6*step(ex,.001)); }' }), -2); this.halo.position.z = -8;
+    this.halo = poe(new THREE.PlaneGeometry(RT * 3, RT * 3), sh({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float racha,ex; void main(){ float r=length(q)*1.5; gl_FragColor=vec4(mix(vec3(.3,.65,1.),vec3(1.,.35,.1),racha),smoothstep(1.17,.98,r)*.6*step(ex,.001)); ' + TELA + ' }' }), -2); this.halo.position.z = -8;
     // bola de fogo e onda de choque
     this.fogo = poe(new THREE.PlaneGeometry(RT * 8, RT * 8), sh({ transparent: true, depthWrite: false, depthTest: false, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 q; uniform float t,fogo,raioF; ${RUIDO} void main(){ float r=length(q)*4./max(raioF,.01),n=fb(vec3(normalize(q+1e-4)*2.6,r*2.-t*1.5)); float k=1.-r+(n-.5)*.75; vec3 c=mix(vec3(.85,.1,.02),vec3(1.,.55,.1),smoothstep(.08,.35,k)); c=mix(c,vec3(1.,.96,.8),smoothstep(.35,.7,k)); gl_FragColor=vec4(c,smoothstep(0.,.3,k)*fogo);}` }), 3);
+      fragmentShader: `varying vec2 q; uniform float t,fogo,raioF; ${RUIDO} void main(){ float r=length(q)*4./max(raioF,.01),n=fb(vec3(normalize(q+1e-4)*2.6,r*2.-t*1.5)); float k=1.-r+(n-.5)*.75; vec3 c=mix(vec3(.85,.1,.02),vec3(1.,.55,.1),smoothstep(.08,.35,k*mix(.2,1.,fogo))); c=mix(c,vec3(1.,.96,.8),smoothstep(.35,.7,k*mix(.2,1.,fogo))); gl_FragColor=vec4(c,smoothstep(0.,.3,k)*fogo); ${TELA} gl_FragColor.a=pow(gl_FragColor.a,1.7); gl_FragColor.rgb*=1.+2.*fogo;}` }), 3);
     const anel = this.anel = poe(new THREE.PlaneGeometry(RT * 14, RT * 14), sh({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 q; uniform float onda; ${RUIDO} void main(){ float r=length(q),w=.03+onda*.07,k=smoothstep(w,0.,abs(r-onda))*(.6+.6*n3(vec3(normalize(q+1e-4)*9.,1.))); gl_FragColor=vec4(mix(vec3(1.,.45,.12),vec3(1.,.95,.8),k),k*smoothstep(1.,.45,onda)*step(.001,onda));}` }), 4); anel.rotation.set(-1.25, 0.22, 0);
+      fragmentShader: `varying vec2 q; uniform float onda; ${RUIDO} void main(){ float r=length(q),w=.03+onda*.07,k=smoothstep(w,0.,abs(r-onda))*(.6+.6*n3(vec3(normalize(q+1e-4)*9.,1.))); gl_FragColor=vec4(mix(vec3(1.,.45,.12),vec3(1.,.95,.8),k),k*smoothstep(1.,.45,onda)*step(.001,onda)); ${TELA} gl_FragColor.rgb*=2.4;}` }), 4); anel.rotation.set(-1.25, 0.22, 0);
     // cascalho
     const N = 1500, P = new Float32Array(N * 3), Q = new Float32Array(N); for (let i = 0; i < N; i++) { V(ale(-1, 1), ale(-1, 1), ale(-1, 1)).normalize().multiplyScalar(ale(0.4, 1)).toArray(P, i * 3); Q[i] = Math.random(); } const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(P, 3)); pg.setAttribute('q', new THREE.BufferAttribute(Q, 1));
-    this.po = new THREE.Points(pg, sh({ vertexShader: `attribute float q; uniform float ex; varying float vq; void main(){ vq=q; vec4 w=modelViewMatrix*vec4(position*${RT}.*(1.+ex*(.6+q*2.4)),1.); gl_Position=projectionMatrix*w; gl_PointSize=step(.001,ex)*(.5+fract(q*37.)*1.6)*900./max(20.,-w.z); }`, fragmentShader: 'varying float vq; uniform float ex; void main(){ vec2 p=gl_PointCoord-.5; if(abs(p.x)+abs(p.y)*(.7+vq*.6)>.45) discard; float k=step(.6,fract(vq*13.)); gl_FragColor=vec4(mix(vec3(.17,.1,.09),mix(vec3(1.,.8,.35),vec3(.9,.22,.05),clamp(ex*.6,0.,1.)),k),1.); }' })); this.po.frustumCulled = false; this.g.add(this.po);
+    this.po = new THREE.Points(pg, sh({ vertexShader: `attribute float q; uniform float ex; varying float vq; void main(){ vq=q; vec4 w=modelViewMatrix*vec4(position*${RT}.*(1.+ex*(.6+q*2.4)),1.); gl_Position=projectionMatrix*w; gl_PointSize=step(.001,ex)*(.5+fract(q*37.)*1.6)*900./max(20.,-w.z); }`, fragmentShader: 'varying float vq; uniform float ex; void main(){ vec2 p=gl_PointCoord-.5; if(abs(p.x)+abs(p.y)*(.7+vq*.6)>.45) discard; float k=step(.6,fract(vq*13.)); gl_FragColor=vec4(mix(vec3(.17,.1,.09),mix(vec3(1.,.8,.35),vec3(.9,.22,.05),clamp(ex*.6,0.,1.)),k),1.); ' + TELA + ' }' })); this.po.frustumCulled = false; this.g.add(this.po);
   }
   comecar() { const u = this.u; this.g.visible = true; u.t.value = u.racha.value = u.ex.value = u.fogo.value = u.raioF.value = u.onda.value = 0; this.bola.rotation.y = 0.96; }
   /** racha: 0 a 1 enquanto se parte; ex: segundos desde a explosão, ou menos que 0 */

@@ -61,7 +61,7 @@ export class Rastro {
     this.h = []; const g = this.geo = new THREE.BufferGeometry(); this.p = new Float32Array(NP * 6); this.a = new Float32Array(NP * 4); const ix = []; for (let i = 0; i < NP - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('q', new THREE.BufferAttribute(this.a, 2).setUsage(THREE.DynamicDrawUsage)); g.setIndex(ix);
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { cor: { value: new THREE.Color(cor) } }, vertexShader: 'attribute vec2 q; varying vec2 u; void main(){ u=q; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'uniform vec3 cor; varying vec2 u; void main(){ float f=u.x*u.x*smoothstep(0.,.35,u.y); gl_FragColor=vec4(mix(cor,vec3(1.),smoothstep(.72,1.,u.y)*u.x),f*.95);\n#include <colorspace_fragment>\n }' }));
+      fragmentShader: 'uniform vec3 cor; varying vec2 u; void main(){ float f=u.x*u.x*smoothstep(0.,.35,u.y); gl_FragColor=vec4(mix(cor*1.8,vec3(5.),smoothstep(.72,1.,u.y)*u.x),f*.95);\n#include <colorspace_fragment>\n }' }));
     this.m.frustumCulled = false; this.m.renderOrder = 6; this.m.visible = false; cena.add(this.m);
   }
   passo(base, ponta, ativo, dt) {
