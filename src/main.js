@@ -159,6 +159,7 @@ listarMusicas().then((L) => {
 });
 function mudarNivel(d) { if (escolha.nivel === 'treino' || escolha.dois) return; const n = Object.keys(NIVEIS).filter((x) => x !== 'treino'); escolha.nivel = n[(n.indexOf(escolha.nivel) + d + n.length) % n.length]; tocar('menu'); salvar(); pintarMenu(); }
 // menu principal
+ligarSom(); for (const ev of ['keydown', 'pointerdown']) addEventListener(ev, ligarSom, true); // carrega os sons já na abertura e libera no primeiro aperto
 addEventListener('click', (e) => { if (e.target.closest?.('button') && !e.target.closest('#nivel')) { ligarSom(); tocar('escolhe'); } }, true); // todo botão confirmado soa igual
 const INICIO = [...document.querySelectorAll('#inicio button')];
 function irEtapa(e) { if (e < 0 && etapa >= 0) vitrine.sorteia(); etapa = e; cur = escolha.p[0]; pintarMenu(); (e < 0 ? INICIO[0] : $('#grade').children[cur])?.focus(); }

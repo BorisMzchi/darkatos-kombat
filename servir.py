@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Abre o jogo no navegador (Windows, Mac ou Linux). Feche com Ctrl+C."""
-import functools, http.server, os, threading, webbrowser
+import functools, http.server, os, threading, time, webbrowser
 
 PORTA = int(os.environ.get('PORTA', 8124))
 
@@ -20,7 +20,8 @@ if __name__ == '__main__':
         url = f'http://localhost:{PORTA}'
         print('Jogo aberto em', url, '(Ctrl+C fecha)')
         if not os.environ.get('SEM_NAVEGADOR'):
-            threading.Timer(0.5, webbrowser.open, [url]).start()
+            # endereço novo a cada vez: a página nunca vem do que o navegador guardou
+            threading.Timer(0.5, webbrowser.open, [f'{url}/?v={int(time.time())}']).start()
         try:
             s.serve_forever()
         except KeyboardInterrupt:

@@ -83,7 +83,10 @@ const arq = {}, vivo = {}, ultimo = {}, quando = {};
 for (const n of [...Object.keys(SONS).flatMap((k) => Array.from({ length: SONS[k] }, (_, i) => `${k}_${i + 1}`)), ...Object.keys(LACOS).map((k) => k + '_laco')]) arq[n] = fetch(new URL(`../sons/${n}.ogg`, import.meta.url)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { console.warn('Sem o som', n); return null; });
 async function decodificarSons() { for (const n in arq) arq[n].then?.(async (b) => { try { arq[n] = b && await ctx.decodeAudioData(b); } catch { console.warn('Não consegui abrir o som', n); arq[n] = null; } }); }
 function fonte(b, v, ritmo, laco) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = !!laco; s.playbackRate.value = ritmo; g.gain.value = v; s.connect(g); g.connect(efeitos); return { s, g }; }
+const DE_MENU = { menu: 1, escolhe: 1, volta: 1 };
 export function tocar(n) {
+  // o navegador só libera som depois do primeiro clique ou tecla: o som desse primeiro aperto espera a liberação
+  if (ctx?.state === 'suspended' && DE_MENU[n] && !som.mudo) { if (navigator.userActivation?.isActive) { const t0 = performance.now(); ctx.resume().then(() => { if (ctx.state === 'running' && performance.now() - t0 < 300) tocar(n); }); } return; }
   if (!ctx || som.mudo || ctx.state !== 'running') return; const t = ctx.currentTime;
   if (LACOS[n]) {
     const b = arq[n + '_laco'], fim = t + LACOS[n]; if (!b?.duration) return; let l = vivo[n];

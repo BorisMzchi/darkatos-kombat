@@ -72,6 +72,11 @@
 </div></div>
 
 <div id="fim" class="cortina" hidden><div><h2></h2><p></p><p class="botoes"><button id="revanche">Revanche</button><button id="trocar" class="leve">Trocar lutadores</button><button id="aoMenu" class="leve">Menu principal</button></p></div></div>
-<script type="module" src="src/main.js"></script>
+<script type="module">
+// quem abriu o jogo antes de 24/12/2026 pode ter código e sons velhos guardados no navegador: baixa tudo de novo, uma vez só
+const V = '2026-12-24', velhos = 'style.css src/arena.js src/astros.js src/capa.js src/cenario.js src/efeitos.js src/entrada.js src/espada.js src/especial.js src/falas.js src/fera.js src/finais.js src/fogo.js src/golpes.js src/ia.js src/lutador.js src/main.js src/modelo.js src/personagens.js src/som.js src/terra.js src/vitrine.js sons/menu_1.ogg sons/escolhe_1.ogg sons/volta_1.ogg'.split(' ');
+let velho = false; try { velho = localStorage.versaoArquivos !== V; if (velho) { localStorage.versaoArquivos = V; velho = localStorage.versaoArquivos === V; } } catch { velho = false; }
+if (velho) { await Promise.all(velhos.map((u) => fetch(u, { cache: 'reload' }).then((r) => r.arrayBuffer()).catch(() => {}))); location.reload(); } else await import('./src/main.js');
+</script>
 </body>
 </html>
