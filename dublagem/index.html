@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dublagem Darkatos Kombat</title>
+<meta name="claude:search" content="Estúdio de dublagem de um jogo de luta. Mostra uma fala por vez, com o personagem na pose do momento, e grava pelo microfone ou recebe um áudio enviado. Corta o silêncio, guarda cada gravação com o nome de arquivo certo e baixa todas num zip. Visual de jogo de luta, com cores chapadas e letras grandes. Gravador de vozes, voice acting booth.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Dela+Gothic+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17142b;--sol:#ffd21f;--cor:#6cc6f5;--fg:#17142b}
+[data-p=marcao]{--cor:#cf1820;--fg:#fff}[data-p=boris]{--cor:#7a2bff;--fg:#fff}[data-p=narrador]{--cor:#ffd21f;--fg:#17142b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:#fff;font:500 18px/1.4 'Barlow Condensed','Arial Narrow',sans-serif;overflow-x:clip}
+h1,h2,button,.botao,#texto{font-family:'Dela Gothic One',Impact,sans-serif;font-weight:400}
+h1{font-size:22px;line-height:1.1;margin:0}h2{font-size:26px;line-height:1.1;margin:0 0 6px}p{margin:0;max-width:62ch}
+header,#palco,main{padding-inline:max(16px,4vw)}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:14px}
+label{display:flex;gap:10px;align-items:center;font-weight:600}
+input[type=text]{font:inherit;font-size:18px;min-height:44px;width:170px;padding:0 12px;border:0;background:#fff;color:var(--ink)}
+button,.botao{border:3px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;line-height:1.15;min-height:48px;padding:8px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:hover:not(:disabled),.botao:hover{background:#ffeb95}button:disabled{opacity:.45;cursor:default}
+:focus-visible,.botao:focus-within{outline:4px solid #1597e5;outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{border:0;background:#2b2740;color:#fff;flex-direction:column;gap:2px;min-height:62px;padding:8px 6px}
+nav button:hover:not(:disabled){background:#3b3658}nav small{font:600 16px 'Barlow Condensed',sans-serif}
+nav button[aria-pressed=true]{background:var(--cor);color:var(--fg)}
+#palco{background:var(--cor);color:var(--fg);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 3vw;align-items:center;max-height:none}
+#figura{align-self:end;display:flex;justify-content:center;height:clamp(340px,62vh,560px)}
+#figura img{height:100%;max-width:100%;object-fit:contain;object-position:bottom}#figura.dupla img{width:50%}
+#fala{padding-block:24px;display:grid;gap:14px;max-width:680px}
+#quando{font-weight:700;font-size:20px}#texto{font-size:clamp(28px,4.4vw,50px);line-height:1.1;margin:0;overflow-wrap:break-word}#como{font-size:20px}
+#onda{width:100%;height:76px;display:block;background:var(--ink)}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#gravar{background:var(--ink);color:#fff;font-size:20px;min-height:60px;padding-inline:26px}#gravar:hover:not(:disabled){background:#35304f}
+#gravar::before{content:'';width:18px;height:18px;border-radius:50%;background:#ff3b30}.gravando #gravar::before{border-radius:0}
+#salvar{background:var(--sol);font-size:18px;min-height:60px}[data-p=narrador] #salvar{background:#fff}
+#recado{min-height:26px;font-weight:600}
+.botao input{position:absolute;opacity:0;width:1px;height:1px}
+main{padding-block:32px 48px;display:grid;gap:36px;max-width:1320px;margin:auto}
+#jeito{font-size:20px}
+ul{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:2px 28px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid #4b4569;padding:4px 0}
+li button{border:0;font:600 16px 'Barlow Condensed',sans-serif;min-height:44px;padding:4px 12px}
+li .ir{background:none;color:#fff;justify-content:flex-start;text-align:left;font-size:18px;gap:10px;padding-left:4px}li .ir:hover:not(:disabled){background:#2b2740}
+li .ir::before{content:'';flex:none;width:14px;height:14px;border:2px solid #8f89ad;border-radius:50%}li.ok .ir::before{background:var(--sol);border-color:var(--sol)}
+li .ir span{display:block}li .ir small{display:block;font-size:15px;color:#c3bedb}li[aria-current=true]{background:#2b2740}
+li .x{background:none;color:#c3bedb}li .x:hover:not(:disabled){background:#2b2740;color:#fff}
+#fim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px;border-top:3px solid var(--sol);padding-top:26px}#fim p+p,#fim button{margin-top:12px}
+@media(max-width:640px){#palco{grid-template-columns:minmax(0,1fr)}#figura{height:210px;order:0;padding-top:10px}#fala{padding-block:14px 22px}.linha>*{flex:1 1 auto}nav button{font-size:14px}}
+</style></head><body data-p="dedos">
+<header><h1>Dublagem Darkatos Kombat</h1><label for="nome">Quem está gravando?<input type="text" id="nome" maxlength="30" placeholder="Seu apelido" autocomplete="nickname"></label></header>
+<nav id="abas" aria-label="Personagem"></nav>
+<section id="palco"><div id="figura"></div>
+<div id="fala"><p id="quando"></p><p id="texto"></p><p id="como"></p><canvas id="onda" aria-hidden="true"></canvas>
+<div class="linha"><button id="gravar">Gravar</button><button id="ouvir" hidden>Ouvir</button><button id="salvar" hidden>Salvar</button></div>
+<p id="recado" role="status"></p>
+<div class="linha"><button id="volta">Anterior</button><button id="pula">Próxima</button><label class="botao" for="arquivo">Enviar um áudio pronto<input type="file" id="arquivo" accept="audio/*,video/mp4,.m4a,.opus,.ogg,.oga,.mp3,.wav,.aac"></label></div></div></section>
+<main><section><h2 id="titulo"></h2><p id="jeito"></p><ul id="lista"></ul></section>
+<section id="fim"><div><h2>Como gravar bem</h2><p>Esta lista só tem as falas que ainda faltam no jogo. As que vocês já gravaram estão guardadas e prontas.</p><p>Fique num lugar silencioso, com o celular ou microfone a um palmo da boca. Nos gritos, afaste um pouco.</p><p>Pode mudar as palavras, desde que caiba no momento da fala. O silêncio do começo e do fim é cortado sozinho.</p><p>Quem tem acesso a esta página consegue ouvir as gravações salvas.</p></div>
+<div><h2>Levar para o jogo</h2><p>Baixe o zip e extraia dentro da pasta <b>luta-amigos</b>. Os áudios já vão para as pastas certas. Depois, aperte F5 no jogo.</p><button id="baixar" disabled>Baixar todas as gravações</button><p id="recadoZip" role="status"></p></div></section></main>
+<script src="dados.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), mem = { get(k) { try { return localStorage['dub_' + k]; } catch { return undefined; } }, set(k, v) { try { localStorage['dub_' + k] = v; } catch { /* sem armazenamento */ } } };
+const MAXB = 186000, TAXAS = [32000, 24000, 22050, 16000], MAXS = 8;
+const DUPLA = { prontos: ['dedos_entrada', 'marcao_entrada'], lutem: ['dedos_ataque', 'marcao_ataque'], ko: ['dedos_forte', 'marcao_derrota'], perfeito: ['dedos_vitoria', 'marcao_vitoria'], dedos: ['dedos_entrada'], marcao: ['marcao_entrada'], vence_dedos: ['dedos_vitoria'], vence_marcao: ['marcao_vitoria'], boris: ['boris_entrada'], vence_boris: ['boris_vitoria'] };
+let p = ROTEIRO[0], n = 0, feitas = {}, clipe = null, db = null, baixa = null, pode = null, ctx = null, grava = null, tocando = null, ocupado = false, conectado = false;
+const f = () => p.falas[n], diz = (t) => { $('recado').textContent = t; }, seg = (s) => s.toFixed(1).replace('.', ',') + ' s';
+const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); return ctx; };
+
+/* ---------- desenho ---------- */
+function el(tag, props = {}, ...filhos) { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; }
+function abas() {
+  $('abas').replaceChildren(...ROTEIRO.map((r) => { const b = el('button', { id: 'aba-' + r.id, onclick: () => trocar(r.id) }, r.nome, el('small', { textContent: `${r.falas.filter((x) => feitas[x.arquivo]).length} de ${r.falas.length} gravadas` })); b.setAttribute('aria-pressed', r === p); return b; }));
+}
+function lista() {
+  $('titulo').textContent = 'Falas novas: ' + p.nome; $('jeito').textContent = p.jeito;
+  const foco = document.activeElement?.id;
+  $('lista').replaceChildren(...p.falas.map((x, i) => {
+    const m = feitas[x.arquivo], li = el('li', { className: m ? 'ok' : '' }), ir = el('button', { id: 'ir-' + x.arquivo, className: 'ir', onclick: () => { if (ir_(i)) $('palco').scrollIntoView({ block: 'start' }); } }, el('span', {}, x.texto, el('small', { textContent: x.quando + (m ? ` (gravada por ${String(m.quem || 'alguém').slice(0, 30)})` : '') })));
+    li.append(ir); if (i === n) li.setAttribute('aria-current', 'true');
+    if (m) { const o = el('button', { id: 'ou-' + x.arquivo, textContent: 'Ouvir', onclick: () => ouvirSalva(x) }), d = el('button', { id: 'ap-' + x.arquivo, className: 'x', textContent: 'Apagar', onclick: () => apagar(x, d) }); o.setAttribute('aria-label', 'Ouvir: ' + x.texto); d.setAttribute('aria-label', 'Apagar: ' + x.texto); li.append(o); if (pode !== false) li.append(d); }
+    return li;
+  }));
+  if (foco && !document.activeElement?.id) $(foco)?.focus({ preventScroll: true });
+}
+function botoes() {
+  const g = !!grava, m = feitas[f().arquivo];
+  document.body.classList.toggle('gravando', g); $('gravar').textContent = g ? 'Parar' : clipe || m ? 'Gravar de novo' : 'Gravar';
+  $('ouvir').hidden = g || !(clipe || m); $('salvar').hidden = g || !clipe; $('salvar').textContent = m ? 'Substituir a gravação salva' : 'Salvar e ir para a próxima';
+  $('salvar').disabled = $('gravar').disabled = ocupado; $('volta').disabled = g || ocupado || n === 0; $('pula').disabled = g || ocupado || n === p.falas.length - 1; $('arquivo').disabled = g || ocupado;
+  $('baixar').disabled = ocupado || !baixa || !Object.keys(feitas).length;
+}
+function palco() {
+  document.body.dataset.p = p.id; $('quando').textContent = `${f().quando} (fala ${n + 1} de ${p.falas.length})`; $('texto').textContent = f().texto; $('como').textContent = 'Como falar: ' + f().como.charAt(0).toLowerCase() + f().como.slice(1) + '.';
+  const poses = p.id === 'narrador' ? DUPLA[f().evento] || [] : [p.id + '_' + (f().pose || f().evento)]; $('figura').className = poses.length > 1 ? 'dupla' : '';
+  $('figura').replaceChildren(...poses.map((x) => el('img', { src: `poses/${x}.webp`, alt: '' }))); onda(clipe?.pcm); botoes();
+}
+function tudo() { abas(); palco(); lista(); }
+function onda(pcm, nivel) {
+  const c = $('onda'), r = devicePixelRatio || 1, w = c.width = c.clientWidth * r, h = c.height = c.clientHeight * r, g = c.getContext('2d'), k = Math.max(20, Math.floor(c.clientWidth / 7)), L = nivel || []; if (!w) return;
+  if (pcm) { const q = pcm.length / k; for (let i = 0; i < k; i++) { let m = 0; for (let j = Math.floor(i * q); j < (i + 1) * q; j += 8) m = Math.max(m, Math.abs(pcm[j] || 0)); L.push(m); } }
+  g.fillStyle = nivel ? '#ff3b30' : '#ffd21f'; const ini = nivel ? Math.max(0, L.length - k) : 0; for (let i = 0; i < k; i++) { const v = Math.max(0.03, Math.min(1, L[i + ini] || 0)); g.fillRect((i + 0.2) * w / k, h / 2 - v * h * 0.45, w / k * 0.6, v * h * 0.9); }
+}
+
+/* ---------- navegação ---------- */
+function livre() { if (grava) { diz('Pare a gravação antes de trocar de fala.'); return false; } return !ocupado; }
+function ir_(i) { if (!livre()) return false; parar(); n = Math.max(0, Math.min(p.falas.length - 1, i)); clipe = null; mem.set('n_' + p.id, n); diz(''); palco(); lista(); return true; }
+function trocar(id, i) { const r = ROTEIRO.find((x) => x.id === id); if (!r || !livre()) return; parar(); p = r; n = Math.min(r.falas.length - 1, i ?? (Number(mem.get('n_' + id)) || 0)); clipe = null; mem.set('p', id); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id); diz(''); tudo(); }
+
+/* ---------- áudio ---------- */
+function parar() { try { tocando?.stop(); } catch { /* já parou */ } tocando = null; }
+async function tocar(bytes) { parar(); const a = audio(), b = await a.decodeAudioData(bytes.slice(0)); const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(); tocando = s; }
+/** corta o silêncio, iguala o volume e devolve um WAV mono que cabe no banco */
+async function preparar(bytes) {
+  let b; try { b = await audio().decodeAudioData(bytes); } catch { throw 'Este navegador não conseguiu abrir o áudio. Tente mp3, m4a ou wav.'; }
+  const t = b.sampleRate, x = new Float32Array(b.length); for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
+  const j = Math.round(t / 100), R = []; let topo = 0; for (let i = 0; i + j <= x.length; i += j) { let s = 0; for (let q = i; q < i + j; q++) s += x[q] * x[q]; R.push(Math.sqrt(s / j)); topo = Math.max(topo, R.at(-1)); }
+  if (topo < 0.006) throw 'Quase não ouvi som. Confira o microfone e grave mais perto.';
+  const lim = Math.max(0.004, topo * 0.07), a = Math.max(0, R.findIndex((v) => v > lim) * j - t * 0.04), z = Math.min(x.length, (R.findLastIndex((v) => v > lim) + 1) * j + t * 0.15), y = x.slice(a, z), dur = y.length / t;
+  const taxa = TAXAS.find((r) => 44 + 2 * Math.ceil(dur * r) <= MAXB); if (!taxa) throw `A fala ficou com ${seg(dur)}. O máximo é 5,8 s: tente falar mais rápido.`;
+  const off = new OfflineAudioContext(1, Math.ceil(dur * taxa), taxa), o = off.createBuffer(1, y.length, t), s = off.createBufferSource(); o.copyToChannel(y, 0); s.buffer = o; s.connect(off.destination); s.start();
+  const pcm = (await off.startRendering()).getChannelData(0).slice(); let m = 0; for (const v of pcm) m = Math.max(m, Math.abs(v)); const borda = taxa * 0.008;
+  for (let i = 0; i < pcm.length; i++) pcm[i] *= 0.89 / m * Math.min(1, i / borda, (pcm.length - 1 - i) / borda);
+  const w = new DataView(new ArrayBuffer(44 + pcm.length * 2)), txt = (i, v) => { for (let q = 0; q < v.length; q++) w.setUint8(i + q, v.charCodeAt(q)); };
+  txt(0, 'RIFF'); w.setUint32(4, 36 + pcm.length * 2, true); txt(8, 'WAVEfmt '); w.setUint32(16, 16, true); w.setUint16(20, 1, true); w.setUint16(22, 1, true); w.setUint32(24, taxa, true); w.setUint32(28, taxa * 2, true); w.setUint16(32, 2, true); w.setUint16(34, 16, true); txt(36, 'data'); w.setUint32(40, pcm.length * 2, true); for (let i = 0; i < pcm.length; i++) w.setInt16(44 + i * 2, pcm[i] * 32767, true);
+  return { wav: w.buffer, pcm, dur };
+}
+const para64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const de64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
+async function receber(bytes) { diz('Preparando o áudio…'); try { clipe = await preparar(bytes); diz(`Ficou com ${seg(clipe.dur)}. Se gostou, salve.`); onda(clipe.pcm); tocar(clipe.wav); } catch (e) { diz(typeof e === 'string' ? e : 'Não consegui preparar este áudio. Tente de novo.'); } botoes(); }
+
+async function gravar() {
+  if (grava) { grava.stop(); return; } parar(); const a = audio(); let som; ocupado = true; botoes();
+  try { if (!navigator.mediaDevices || !window.MediaRecorder) throw { name: 'x' }; som = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } }); } catch (e) {
+    ocupado = false; botoes(); diz(e?.name === 'NotFoundError' ? 'Não achei nenhum microfone. Você pode enviar um áudio pronto.' : 'O microfone não está liberado aqui. Se você acabou de permitir, a página recarrega: aperte Gravar de novo. No aplicativo do celular ele não funciona: abra o link no navegador ou grave no gravador do celular e use "Enviar um áudio pronto".'); return;
+  }
+  ocupado = false; clipe = null; const r = new MediaRecorder(som), partes = [], olho = a.createAnalyser(), no = a.createMediaStreamSource(som), d = new Float32Array(1024), L = [], ini = performance.now(); olho.fftSize = 1024; no.connect(olho); grava = r;
+  const pinga = setInterval(() => { olho.getFloatTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); L.push(Math.min(1, m * 1.6)); onda(null, L); const s = (performance.now() - ini) / 1000; diz('Gravando: ' + seg(s)); if (s >= MAXS) r.stop(); }, 50);
+  r.ondataavailable = (e) => partes.push(e.data); r.onstop = async () => { clearInterval(pinga); som.getTracks().forEach((t) => t.stop()); no.disconnect(); grava = null; botoes(); await receber(await new Blob(partes, { type: r.mimeType }).arrayBuffer()); }; r.start(); botoes();
+}
+
+/* ---------- gravações salvas ---------- */
+const NAO = 'Seu acesso é só de leitura. Peça a quem mandou o link para te convidar como Editor.';
+function erro(e) { return e?.code === 'quota_exceeded' ? 'O espaço da página acabou. Apague alguma gravação.' : e?.code === 'invalid_argument' ? NAO : 'Não consegui falar com o servidor. Tente de novo.'; }
+async function salvar() {
+  const nome = $('nome').value.trim(); if (!nome) { diz('Escreva seu apelido no topo da página antes de salvar.'); $('nome').focus(); return; }
+  if (!db) { diz(conectado ? 'Para salvar, entre na sua conta do Claude e abra a página pelo convite.' : 'Ainda conectando. Tente de novo em alguns segundos.'); return; } if (pode === false) { diz(NAO); return; }
+  const x = f(), c = clipe; ocupado = true; botoes(); diz('Salvando…');
+  try { const v = Date.now(); await db.doc('audios/' + x.arquivo).set({ wav: para64(c.wav), v }); const m = { quem: nome, dur: +c.dur.toFixed(2), v }; await db.doc('falas/' + x.arquivo).set(m); feitas = { ...feitas, [x.arquivo]: m }; ocupado = false; const prox = p.falas.findIndex((y, i) => i > n && !feitas[y.arquivo]); abas(); ir_(prox < 0 ? Math.min(n + 1, p.falas.length - 1) : prox); diz(p.falas.every((y) => feitas[y.arquivo]) ? `Salva! ${p.nome} está completo.` : 'Salva! Esta é a próxima.'); }
+  catch (e) { ocupado = false; diz(erro(e)); } botoes();
+}
+async function pegar(x) { const s = await db.doc('audios/' + x.arquivo).get(), w = s.data()?.wav; if (typeof w !== 'string') throw 0; return de64(w); }
+async function ouvirSalva(x) { audio(); try { await tocar(await pegar(x)); } catch (e) { diz(erro(e)); } }
+async function apagar(x, b) {
+  if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Apagar mesmo?'; setTimeout(() => { b.dataset.ok = ''; b.textContent = 'Apagar'; }, 4000); return; } if (ocupado) return;
+  b.disabled = true; try { await db.doc('falas/' + x.arquivo).delete(); await db.doc('audios/' + x.arquivo).delete(); const r = { ...feitas }; delete r[x.arquivo]; feitas = r; abas(); lista(); botoes(); } catch (e) { b.disabled = false; diz(erro(e)); }
+}
+
+/* ---------- zip (sem compressão) ---------- */
+const CRC = Uint32Array.from({ length: 256 }, (_, i) => { for (let k = 0; k < 8; k++) i = i & 1 ? 0xedb88320 ^ (i >>> 1) : i >>> 1; return i; });
+function zip(arqs) {
+  const partes = [], dir = []; let pos = 0;
+  for (const [nome, buf] of arqs) {
+    const u = new Uint8Array(buf), nm = new TextEncoder().encode(nome); let c = -1; for (const b of u) c = CRC[(c ^ b) & 255] ^ (c >>> 8); c = (c ^ -1) >>> 0;
+    const cab = (sig, extra) => { const v = new DataView(new ArrayBuffer(extra ? 46 : 30)); let o = 4; v.setUint32(0, sig, true); if (extra) { v.setUint16(4, 20, true); o = 6; } v.setUint16(o, 20, true); v.setUint16(o + 8, 0x5c21, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, u.length, true); v.setUint32(o + 18, u.length, true); v.setUint16(o + 22, nm.length, true); if (extra) v.setUint32(42, pos, true); return v.buffer; };
+    dir.push(cab(0x02014b50, true), nm); partes.push(cab(0x04034b50, false), nm, u); pos += 30 + nm.length + u.length;
+  }
+  const td = dir.reduce((s, x) => s + x.byteLength, 0), v = new DataView(new ArrayBuffer(22)); v.setUint32(0, 0x06054b50, true); v.setUint16(8, arqs.length, true); v.setUint16(10, arqs.length, true); v.setUint32(12, td, true); v.setUint32(16, pos, true);
+  return new Blob([...partes, ...dir, v.buffer], { type: 'application/zip' });
+}
+async function baixar() {
+  const R = (t) => { $('recadoZip').textContent = t; }, alvo = ROTEIRO.flatMap((r) => r.falas.filter((x) => feitas[x.arquivo]).map((x) => [r.id, x])), arqs = [], falhou = []; ocupado = true; botoes();
+  for (const [id, x] of alvo) { R(`Juntando ${arqs.length + falhou.length + 1} de ${alvo.length}…`); try { arqs.push([`vozes/${id}/${x.arquivo}.wav`, await pegar(x)]); } catch { falhou.push(x.arquivo); } }
+  const aviso = falhou.length ? ` Faltaram: ${falhou.join(', ')}.` : '';
+  try { if (!arqs.length) throw 0; await baixa.save({ filename: 'dublagem-darkatos.zip', data: zip(arqs) }); R(`Pronto: ${arqs.length} ${arqs.length === 1 ? 'gravação' : 'gravações'} no zip.${aviso}`); } catch (e) { R((e?.code === 'declined' ? 'Download cancelado.' : e?.code === 'host_unavailable' ? 'Este aplicativo não baixa arquivos. Abra a página no navegador do computador.' : 'Não consegui baixar agora. Tente de novo.') + aviso); }
+  ocupado = false; botoes();
+}
+
+/* ---------- início ---------- */
+$('gravar').onclick = gravar; $('salvar').onclick = salvar; $('baixar').onclick = baixar; $('volta').onclick = () => ir_(n - 1); $('pula').onclick = () => ir_(n + 1);
+$('ouvir').onclick = () => (clipe ? tocar(clipe.wav) : ouvirSalva(f()));
+$('arquivo').onchange = async (e) => { const a = e.target.files[0]; e.target.value = ''; if (!a) return; if (a.size > 25e6) { diz('Este arquivo é grande demais. Envie só a fala.'); return; } audio(); await receber(await a.arrayBuffer()); };
+$('nome').value = mem.get('nome') || ''; $('nome').oninput = () => mem.set('nome', $('nome').value.trim());
+addEventListener('hashchange', () => { if (location.hash.slice(1) !== p.id) trocar(location.hash.slice(1)); });
+const olhoTam = new ResizeObserver(() => { if (!grava) onda(clipe?.pcm); }); olhoTam.observe($('onda'));
+const comecar = (d) => { trocar(ROTEIRO.some((r) => r.id === d.p) ? d.p : ROTEIRO.some((r) => r.id === location.hash.slice(1)) ? location.hash.slice(1) : ROTEIRO.some((r) => r.id === mem.get('p')) ? mem.get('p') : 'dedos', d.n); if (d.wav) preparar(de64(d.wav)).then((c) => { clipe = c; onda(c.pcm); botoes(); }, () => {}); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ p: p.id, n, wav: clipe ? para64(clipe.wav) : null })); if (hot?.ready) { comecar({}); hot.ready((d) => { if (d?.p) comecar(d); }); } else comecar(hot?.data ?? {});
+(async () => {
+  if (!window.claude?.use) { conectado = true; return; }
+  claude.use('downloads').then((d) => { baixa = d; if (!d) $('recadoZip').textContent = 'O download aparece para o dono da página.'; botoes(); });
+  claude.use('user').then(async (u) => { pode = (await u?.can('data.write')) ?? null; if (pode === false && !clipe) diz(NAO); lista(); });
+  db = await claude.use('db'); conectado = true; if (!db) { diz('Entre na sua conta do Claude para salvar e ouvir as gravações.'); return; }
+  const espera = setTimeout(() => { if (!clipe && !grava) diz('As gravações salvas ainda não carregaram.'); }, 10000);
+  db.collection('falas').onSnapshot((s) => { if (!s.metadata.fromCache) clearTimeout(espera); feitas = Object.fromEntries(s.docs.map((d) => [d.id, d.data()])); abas(); lista(); botoes(); }, (e) => { clearTimeout(espera); diz(erro(e)); });
+})();
+}
+</script></body></html>

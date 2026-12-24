@@ -1,0 +1,124 @@
+100-CC0-SFX_0/bell_01.ogg
+100-CC0-SFX_0/gong_01.ogg
+100-CC0-SFX_0/gong_02.ogg
+100-CC0-SFX_0/paper_02.ogg
+150gameeffectsounds/01_combat_melee/impact_punch_heavy_000_48kHz_16bit_0.65s_8fb58ba7_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_heavy_001_48kHz_16bit_0.54s_fb104b0a_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_heavy_002_48kHz_16bit_0.46s_565485a1_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_heavy_003_48kHz_16bit_0.47s_2546df80_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_heavy_004_48kHz_16bit_0.54s_b437d453_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_medium_000_48kHz_16bit_0.36s_bd322da3_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_medium_001_48kHz_16bit_0.35s_bfeb7339_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_medium_002_48kHz_16bit_0.42s_212c5895_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_medium_003_48kHz_16bit_0.36s_a434f34d_s02.wav
+150gameeffectsounds/01_combat_melee/impact_punch_medium_004_48kHz_16bit_0.44s_0fa50bbe_s02.wav
+150gameeffectsounds/01_combat_melee/knife_slice2_48kHz_16bit_0.56s_d1b73212_s03.wav
+150gameeffectsounds/01_combat_melee/knife_slice_48kHz_16bit_0.51s_9438a1db_s03.wav
+150gameeffectsounds/02_combat_ranged/Laser Beam 1_s09.wav
+150gameeffectsounds/02_combat_ranged/Laser Beam 3_s09.wav
+150gameeffectsounds/02_combat_ranged/Laser Beam 5_s09.wav
+150gameeffectsounds/02_combat_ranged/Shoot_01_s01.wav
+150gameeffectsounds/02_combat_ranged/Shoot_02_s01.wav
+150gameeffectsounds/02_combat_ranged/Shoot_03_s01.wav
+150gameeffectsounds/02_combat_ranged/Shoot_04_s01.wav
+150gameeffectsounds/03_explosions_destruction/BlastImpact_01_s01.wav
+150gameeffectsounds/03_explosions_destruction/BlastImpact_02_s01.wav
+150gameeffectsounds/03_explosions_destruction/BlastImpact_03_s01.wav
+150gameeffectsounds/03_explosions_destruction/Retro Explosion Long 02_s05.wav
+150gameeffectsounds/04_magic_spells/Earth Spell Impact 2_s07.wav
+150gameeffectsounds/04_magic_spells/Earth Spell Impact 3_s07.wav
+150gameeffectsounds/04_magic_spells/Earth Spell Impact 4_s07.wav
+150gameeffectsounds/04_magic_spells/Earth Spell Impact 5_s07.wav
+150gameeffectsounds/04_magic_spells/ElectroZap_s01.wav
+150gameeffectsounds/04_magic_spells/Fire Spell Impact 1_s06.wav
+150gameeffectsounds/04_magic_spells/Fire Spell Impact 2_s06.wav
+150gameeffectsounds/04_magic_spells/Fire Spell Impact 3_s06.wav
+150gameeffectsounds/04_magic_spells/Fire Spell Impact 4_s06.wav
+150gameeffectsounds/04_magic_spells/Fire Spell Impact 5_s06.wav
+150gameeffectsounds/04_magic_spells/Ice Spell Impact 1_s06.wav
+150gameeffectsounds/04_magic_spells/Ice Spell Impact 2_s06.wav
+150gameeffectsounds/04_magic_spells/Ice Spell Impact 4_s06.wav
+150gameeffectsounds/04_magic_spells/Lightning Spell Impact 1_s06.wav
+150gameeffectsounds/04_magic_spells/Lightning Spell Impact 2_s06.wav
+150gameeffectsounds/04_magic_spells/Lightning Spell Impact 3_s06.wav
+150gameeffectsounds/04_magic_spells/Retro Charge Magic 11_s05.wav
+150gameeffectsounds/04_magic_spells/Retro Charge StereoUP 12_s05.wav
+150gameeffectsounds/04_magic_spells/Retro Electric Sparks 01_s05.wav
+150gameeffectsounds/04_magic_spells/Retro Electric Sparks 22_s05.wav
+150gameeffectsounds/04_magic_spells/Wind Spell Impact 2_s07.wav
+150gameeffectsounds/04_magic_spells/Wind Spell Impact 3_s07.wav
+150gameeffectsounds/04_magic_spells/Wind Spell Impact 5_s07.wav
+25-CC0-bang-sfx/cannon_01.ogg
+25-CC0-bang-sfx/cannon_02.ogg
+25-CC0-bang-sfx/cannon_04.ogg
+80-CC0-RPG-SFX_0/creature_roar_03.ogg
+80-CC0-RPG-SFX_0/lock_02.ogg
+80-CC0-creature-SFX_0/monster_01.ogg
+80-CC0-creature-SFX_0/monster_07.ogg
+80-CC0-creature-SFX_0/roar_02.ogg
+80-CC0-creature-sfx-2/monster_19.ogg
+80-CC0-creature-sfx-2/monster_20.ogg
+80-CC0-creature-sfx-2/roar_05.ogg
+kenney_interfaceSounds/Audio/confirmation_001.ogg
+kenney_interfaceSounds/Audio/confirmation_002.ogg
+kenney_interfaceSounds/Audio/drop_002.ogg
+kenney_interfaceSounds/Audio/error_005.ogg
+kenney_interfaceSounds/Audio/error_006.ogg
+kenney_interfaceSounds/Audio/select_002.ogg
+qubodupImpact/qubodupImpact/qubodupImpactMeat02.ogg
+qubodupPunch/qubodupPunch/qubodupPunch01.ogg
+qubodupPunch/qubodupPunch/qubodupPunch05.ogg
+sci-fi-sfx/teleport_01.ogg
+sci-fi_sounds/Audio/explosionCrunch_000.ogg
+sci-fi_sounds/Audio/explosionCrunch_001.ogg
+sci-fi_sounds/Audio/explosionCrunch_002.ogg
+sci-fi_sounds/Audio/explosionCrunch_003.ogg
+sci-fi_sounds/Audio/explosionCrunch_004.ogg
+sci-fi_sounds/Audio/forceField_001.ogg
+sci-fi_sounds/Audio/forceField_002.ogg
+sci-fi_sounds/Audio/forceField_004.ogg
+sci-fi_sounds/Audio/impactMetal_000.ogg
+sci-fi_sounds/Audio/impactMetal_002.ogg
+sci-fi_sounds/Audio/impactMetal_003.ogg
+sci-fi_sounds/Audio/impactMetal_004.ogg
+sci-fi_sounds/Audio/laserLarge_000.ogg
+sci-fi_sounds/Audio/laserLarge_003.ogg
+sci-fi_sounds/Audio/laserSmall_000.ogg
+sci-fi_sounds/Audio/laserSmall_001.ogg
+sci-fi_sounds/Audio/laserSmall_002.ogg
+sci-fi_sounds/Audio/laserSmall_003.ogg
+sci-fi_sounds/Audio/laserSmall_004.ogg
+sci-fi_sounds/Audio/lowFrequency_explosion_000.ogg
+sci-fi_sounds/Audio/lowFrequency_explosion_001.ogg
+sci-fi_sounds/Audio/spaceEngineLow_000.ogg
+sci-fi_sounds/Audio/thrusterFire_002.ogg
+sfx_100_v2/sfx100v2_air_01.ogg
+sfx_100_v2/sfx100v2_air_02.ogg
+sfx_100_v2/sfx100v2_air_03.ogg
+sfx_100_v2/sfx100v2_thunder_01.ogg
+sfx_breaking_and_falling/bfh1_glass_breaking_01.ogg
+sfx_breaking_and_falling/bfh1_glass_breaking_03.ogg
+sfx_breaking_and_falling/bfh1_glass_breaking_06.ogg
+sfx_breaking_and_falling/bfh1_metal_hit_02.ogg
+sfx_breaking_and_falling/bfh1_metal_hit_04.ogg
+sfx_breaking_and_falling/bfh1_metal_hit_06.ogg
+sfx_breaking_and_falling/bfh1_rock_falling_01.ogg
+swishes/swishes/swish-10.wav
+swishes/swishes/swish-11.wav
+swishes/swishes/swish-3.wav
+swishes/swishes/swish-4.wav
+swishes/swishes/swish-5.wav
+swishes/swishes/swish-6.wav
+swishes/swishes/swish-7.wav
+swishes/swishes/swish-8.wav
+swishes/swishes/swish-9.wav
+sword_-_starninjas_1/sword - StarNinjas/sword.1.ogg
+sword_-_starninjas_1/sword - StarNinjas/sword.3.ogg
+sword_-_starninjas_1/sword - StarNinjas/sword.4.ogg
+sword_-_starninjas_1/sword - StarNinjas/sword.6.ogg
+sword_clash_-_starninjas_0/sword_clash.1.ogg
+sword_clash_-_starninjas_0/sword_clash.2.ogg
+sword_clash_-_starninjas_0/sword_clash.4.ogg
+thwack-1.0/PCM/thwack-01.wav
+thwack-1.0/PCM/thwack-06.wav
+thwack-1.0/PCM/thwack-07.wav

@@ -1,0 +1,146 @@
+# Darkatos Kombat
+
+Jogo de luta 3D em arena, com voo, ki e raios. Roda no navegador, sem instalar nada.
+
+## Jogar
+
+```bash
+./jogar.sh          # Linux
+python3 servir.py   # Windows (py servir.py), Mac ou Linux
+```
+
+Abrir o `index.html` com dois cliques não funciona: o navegador bloqueia os módulos. Use o comando acima.
+`http://localhost:8124/?demo` mostra computador contra computador.
+
+Há dois esquemas de controle, no estilo Sparking! ZERO. Troque em **Controles** ou na pausa: **Padrão** ou **Clássico**.
+
+| Ação | Teclado | Xbox Padrão | Xbox Clássico |
+|---|---|---|---|
+| Mover / câmera | W A S D / – | Analógicos esquerdo / direito | igual |
+| Ataque (segurado = esmagador; cima = alto, baixo = baixo) | J | X | X |
+| Chute (segurado = esmagador; cima = alto, baixo = baixo) | N | B | B |
+| Rajada de ki (segurada: Dedos = laser contínuo dos olhos, que acaba e recarrega, Marcão = várias seguidas, Boris = bola de fogo gigante) | K | Y | Y |
+| Passo (segurado = corrida) | Shift | A | A |
+| Defesa (cima = alta, baixo = baixa) | L | RB | LB |
+| Percepção (segurar) | H | apertar o analógico esquerdo | igual |
+| Subir / descer | Espaço / C | LB / LT | RB / RT |
+| Carregar ki | U | RT | LT |
+| Raio especial (3 barras) | I | RT + Y | LT + Y |
+| **Ataque especial com cena (5 barras)** | P | RT + B | LT + B |
+| Habilidade (2 estoques): Sopro Congelante, Agarrão ou Passo do Trovão | O | RT + X | LT + X |
+| Dragon Dash | U + Shift | RT + A | LT + A |
+| Z Burst Dash (1 barra) | U + Shift Shift | RT + A A | LT + A A |
+| Investida Desaparecedora (1 barra) | J + Shift | X + A | X + A |
+| Z Counter (defesa no instante do golpe) | L | RB | LB |
+| Super Contra-ataque (apanhando, na hora do golpe) | W + J | ↑ + X | ↑ + X |
+| Vingança (apanhando, 2 estoques) | F | apertar o analógico direito | igual |
+| Pausa / som | Esc / M (o M só vale fora da luta) | Menu (☰) | igual |
+| Lista de combos (pausa a luta) | Tab | direcional ↑ | igual |
+| Recomeçar (só no Treino) | R | View (⧉) | igual |
+
+**Ataque especial:** com o ki cheio, o lutador carrega, avança e, se acertar, começa a cena (Dedos: Fúria de Aço; Marcão do Mal: Final Flash; Boris: Tempestade Final). Defender ou desviar do avanço evita a cena.
+
+**Sequências:** cada lutador tem 13 combos no chão e mais alguns no ar, misturando soco, chute e ki. Fora da lista, soco e chute se misturam livremente em até 5 golpes. O agarrão do Marcão passa pela defesa; para escapar, aperte ataque várias vezes ou desvie com o passo.
+
+**Boris** luta de mão aberta e chutes com a espada guardada; os golpes fortes sacam a espada. O Passo do Trovão atravessa o rival e corta depois; passa em parte pela defesa, mas a direção trava no início, então o passo para o lado escapa.
+
+O ki tem 5 barras. Os losangos embaixo dele são os estoques de habilidade, que enchem sozinhos.
+
+**Treino:** na tela de escolha, mude a dificuldade para "Treino" (Q e E, ou LB e RB). O rival fica parado, ninguém é nocauteado, o ki volta rápido e a vida enche sozinha.
+
+## Colocar um amigo com modelo 3D
+
+1. Gere o modelo na IA em **corpo inteiro, em pose T ou A**, com braços longe do corpo e mãos vazias.
+2. Aplique o **rig automático** da ferramenta (ou suba o modelo no Mixamo). Sem esqueleto, o modelo entra no jogo, mas se mexe como estátua.
+3. Exporte em **.glb**, com texturas de até 2048 px e, de preferência, até uns 30 mil triângulos. Não precisa de animações: os golpes são do jogo.
+4. Na tela de escolha, clique em **Testar um .glb** para ver na hora.
+5. Para deixar fixo, copie o arquivo para `modelos/` e edite `src/personagens.js`:
+
+```js
+{
+  id: 'duda', nome: 'Duda', estilo: 'Veloz', modelo: 'modelos/duda.glb', giro: 0,
+  altura: 1.75, forca: 0.95, velocidade: 1.1, energia: 1,
+  raio: 'Atraso Supremo', cor: '#ff5a2a',
+  visual: { /* boneco reserva, usado se o .glb falhar */ },
+}
+```
+
+### Modelo pesado ou sem esqueleto
+
+Modelos de IA costumam vir com milhões de triângulos. Para deixar leve e depois pôr o esqueleto (pose A ou T):
+
+```bash
+cd ~/luta-amigos/ferramentas
+node --max-old-space-size=8000 reduzir.mjs ~/Downloads/modelo.glb /tmp/leve.glb
+python3 ~/jjk-fangame/tools/autorig/autorig.py /tmp/leve.glb ../modelos/duda.glb
+```
+
+Para fechar as mãos em punho (melhor para socar), rode ainda `node punhos.mjs ../modelos/duda.glb ../modelos/duda2.glb`.
+
+Se o rosto ficar com sombra em pedaços ou riscos, reduza de novo guardando o detalhe dele: `node --max-old-space-size=9000 reduzir.mjs entrada.glb saida.glb 60000 2048 0.845`. O último número é a altura do queixo dividida pela altura total. O Boris foi feito assim.
+
+Depois do esqueleto, prenda o rosto ao osso da cabeça, senão a boca e o queixo ficam para trás quando ela vira e a cara entorta: `node rosto.mjs entrada.glb saida.glb 0.848` (o número é a altura do queixo dividida pela altura total). Os três lutadores passaram por isso.
+
+Se a boca vier borrada da textura, `node boca.mjs entrada.glb saida.glb` limpa a região e desenha uma boca nítida por cima (medidas feitas para o Boris). É o último passo, depois do esqueleto.
+
+Se pontas das mãos ou dos pés esticarem nos golpes, rode `node pesos.mjs entrada.glb saida.glb`.
+
+Se o autorig parar com "junta ... fora da mao", use `PYTHONPATH=~/jjk-fangame/tools/autorig python3 ferramentas/autorig_mao.py entrada.glb saida.glb`, que trata a mão como uma peça só.
+
+Poderes especiais, como raio pelos olhos e sopro congelante, ficam no campo `poderes` do elenco.
+
+As ferramentas dependem da pasta `~/jjk-fangame`. Gere o modelo sem capa e use `capa: { cor: '#222', comprimento: 1.2 }` no elenco.
+
+Se o personagem nascer de costas, use `giro: 180`. Não use Draco nem Meshopt (compressão) na exportação: o jogo não lê.
+
+## Dublagem
+
+O roteiro com as falas e os nomes dos arquivos está em `vozes/roteiro-dublagem.pdf`. Ponha os áudios em `vozes/dedos/`, `vozes/marcao/`, `vozes/boris/` e `vozes/narrador/` e recarregue a página. As falas ficam em `src/falas.js`; depois de mudar, rode `node ferramentas/roteiro.mjs` para refazer o PDF.
+
+Os amigos podem gravar pela página https://claude.ai/artifact/3DW6N9L3JYXiphz6yU1Tjb (código em `dublagem/`). Ela já corta o silêncio e dá o nome certo; o botão de baixar gera um zip para extrair dentro desta pasta. Se mudar as falas, rode também `node ferramentas/dublagem.mjs` (só entram as falas que ainda não têm gravação; `--todas` inclui todas) e atualize a página.
+
+**Falas por rival:** `<lutador>_<evento>_<rival>.wav` só toca contra aquele adversário (ex.: `boris_vitoria_dedos.wav`). Existem para `entrada`, `vitoria`, `provocacao` e o `especial_acerto` do Marcão contra o Boris; ficam nos blocos `para(...)` do `src/falas.js`, e `PUXA` diz quem começa a conversa de cada dupla. Sem gravação, a entrada aparece só com legenda e os outros momentos usam a fala comum.
+
+As falas do narrador já estão prontas em `vozes/narrador/`, na mesma voz da seleção de personagens. Para refazer, rode `node ferramentas/narrador.mjs`.
+
+As gravações originais dos amigos ficam em `guardados/dublagem-original/`. As que o jogo usa têm o volume nivelado: `python3 ferramentas/nivelar.py pasta_original vozes/marcao`.
+
+## Onde mexer
+
+| Arquivo | O que tem |
+|---|---|
+| `src/personagens.js` | Elenco: nome, atributos, cor, modelo |
+| `src/lutador.js` | Regras e números de dano, ki e velocidade (no topo) |
+| `src/modelo.js` | Poses dos golpes, boneco por código, adaptação de `.glb` |
+| `src/finais.js` | Cenas finais: tocam quando o ataque especial mata o rival (Dedos: Fim do Mundo; Boris: Noite sem Lua; Marcão: Último Pôr do Sol) |
+| `src/vitrine.js` | O fundo do menu principal: noite, lutador no meio e rosto gigante; a dupla troca a cada 9 s |
+| `src/astros.js` | A lua e o sol das cenas finais |
+| `src/terra.js` | O planeta Terra que racha e explode |
+| `src/fogo.js` | Bolas de fogo do Boris (campo `fogo` em `poderes`) |
+| `src/fera.js` | Dragão de raios do especial Tempestade Final |
+| `src/espada.js` | Espada, bainha, óculos e rastro do corte (campos `espada` e `oculos` do elenco) |
+| `src/golpes.js` | Golpes e sequências de cada lutador |
+| `src/especial.js` | Cenas dos ataques especiais (campo `especial` do elenco) |
+| `src/animacoes.json` | Animações prontas, geradas por `ferramentas/animacoes.mjs` |
+| `vozes/` | Narrador dizendo o nome de cada lutador (campo `voz` do elenco) |
+| `guardados/` | Elenco antigo, com Kael, Brasa, Tonelada e Faísca |
+| `src/ia.js` | Rival do computador e dificuldades |
+| `src/arena.js`, `src/efeitos.js`, `src/som.js` | Cenário, efeitos e sons |
+| `src/cenario.js` | Materiais realistas (chão, pedra, mar, capim, destroços), com as fotos de `texturas/` (origens em `texturas/CREDITOS.md`) |
+| `src/main.js` | Menu, câmera, placar e laço do jogo |
+
+## Créditos
+
+Animações de corrida, socos, quedas e postura: Universal Animation Library 1 e 2, de Quaternius (CC0). Chutes, voo e cenas foram feitos para o jogo.
+
+## Combos
+
+Durante um golpe que acertou, o próximo botão escolhe o caminho: `s` = soco, `f` = cima + soco, `t` = baixo + soco, `c` = chute, `u` = cima + chute, `b` = baixo + chute, `k` = ki, `h` = habilidade. Os combos de cada lutador ficam em `ESTILOS`, no `src/golpes.js`, no formato `[nome, comandos, golpes]`. Combos com o mesmo começo precisam usar os mesmos golpes nele (o jogo avisa no console se não usarem). A lista só aparece na pausa, nunca durante a luta, com os botões do teclado ou do controle. Ela é feita a partir daí, então um combo novo entra sozinho. O computador também usa esses combos.
+
+O gasto do laser do Dedos fica em `REGRAS`, no `src/lutador.js`: `laserKi` (ki por segundo) e `laserMin` (ki mínimo para começar).
+
+## Efeitos sonoros
+
+As músicas tema ficam em `musicas/` e são ligadas ao lutador pelo campo `tema`, em `src/personagens.js`. Tocam nas lutas dele; se os dois tiverem tema, vale o do jogador 1.
+
+Os efeitos ficam em `sons/`: parte são gravações em domínio público (CC0) e parte são áudios enviados pelo Boris, recortados (os originais estão em `guardados/`, e os direitos deles não foram verificados). A lista de origens está em `sons/CREDITOS.md`. Para trocar um, substitua o arquivo de mesmo nome (`punho_1.ogg`, `punho_2.ogg`...). O jogo sorteia uma versão a cada vez; a quantidade de versões fica em `SONS`, no `src/som.js`. As misturas são feitas por `ferramentas/sons.py`.
