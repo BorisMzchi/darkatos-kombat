@@ -68,7 +68,7 @@ export class IA {
     if (eu.pod.agarrao && eu.hab >= REGRAS.habCusto && d > 1.5 && d < 11 && !['caido', 'arremessado'].includes(o.estado) && r < (o.estado === 'defesa' ? 0.5 : 0.24)) return this.novo('sopro', 0.6);
     if (eu.pod.trovao && eu.hab >= REGRAS.habCusto && d > 4 && d < 21 && !['caido', 'arremessado'].includes(o.estado) && r < (aberto ? 0.45 : 0.22)) return this.novo('sopro', 0.6);
     if (!eu.pod.sopro && !eu.pod.agarrao && !eu.pod.trovao && eu.hab >= REGRAS.habCusto + 1 && d < 4.5 && r < 0.2) return this.novo('sopro', 0.6);
-    if (!this.n.mole && eu.ki >= 45 && o.estado !== 'caido' && Math.random() < 0.3 * this.n.combo * this.n.combo - 0.08) return this.novo('sumir', 0.3);
+    if (!this.n.mole && eu.ki >= 45 && eu.cdSumir <= 0 && o.estado !== 'caido' && Math.random() < 0.3 * this.n.combo * this.n.combo - 0.08) return this.novo('sumir', 0.3);
     if (eu.ki >= REGRAS.raioKi && d > 8 && r < (aberto ? 0.6 : 0.26)) return this.novo('raio', 0.3);
     if (eu.ki < (this.querUlt && r < 0.35 ? 80 : 25) && d > 15 && r < 0.75) return this.novo('carregar', ale(0.8, 2));
     if (eu.ki < 18 && d < 10 && r < 0.3) return this.novo('fugir', 1);

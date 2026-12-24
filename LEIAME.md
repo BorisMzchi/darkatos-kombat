@@ -32,7 +32,7 @@ Há dois esquemas de controle, no estilo Sparking! ZERO. Troque em **Controles**
 | Habilidade (2 estoques): Sopro Congelante, Agarrão ou Passo do Trovão | O | RT + X | LT + X |
 | Dragon Dash | U + Shift | RT + A | LT + A |
 | Z Burst Dash (1 barra) | U + Shift Shift | RT + A A | LT + A A |
-| Investida Desaparecedora (1 barra) | J + Shift | X + A | X + A |
+| Investida Desaparecedora (1 barra, espera de 4 s) | J + Shift | X + A | X + A |
 | Z Counter (defesa no instante do golpe) | L | RB | LB |
 | Super Contra-ataque (apanhando, na hora do golpe) | W + J | ↑ + X | ↑ + X |
 | Vingança (apanhando, 2 estoques) | F | apertar o analógico direito | igual |

@@ -17,6 +17,8 @@ export const REGRAS = {
   desvioKi: 12, desvioJanela: 0.17, superJanela: 0.13, perseguirKi: 12, perseguirMax: 3,
   // estoque de habilidades: enche sozinho, 1 a cada habTempo segundos
   habMax: 5, habInicial: 1, habTempo: 11, habCusto: 2, vingaCusto: 2,
+  // Investida Desaparecedora: segundos de espera entre uma e outra, e quanto demora para acertar depois de aparecer (tempo para defender)
+  sumirDescanso: 4, sumirBate: 0.26,
   passoDur: 0.17, dragaoKi: 8, dragaoDur: 1.5, dragaoVel: 54, percepKi: 9, percepGolpe: 9,
   bolaKi: 14, bolaVel: 54, bolaDano: 42, ondaRaio: 5.5, ondaDano: 50,
   metralhaKi: 2.4, metralhaDano: 8.5, metralhaRitmo: 0.085, metralhaDur: 1.7,
@@ -49,7 +51,7 @@ export class Lutador {
   }
   reset(p) {
     this.pos.copy(p); this.vel.set(0, 0, 0); this.vida = this.vidaFantasma = REGRAS.vida; this.ki = REGRAS.kiInicial; this.hab = REGRAS.habInicial;
-    this.janelaS = this.cdS = this.passo = this.cdPasso = this.dragao = this.tSeg = this.altGuarda = 0;
+    this.janelaS = this.cdS = this.cdSumir = this.passo = this.cdPasso = this.dragao = this.tSeg = this.altGuarda = 0;
     this.estado = 'livre'; this.t = 0; this.golpe = null; this.n = 0; this.buffer = null; this.no = null; this.cmd = ''; this.zPreso = 0; this.segura = 0;
     this.cdKi = 0; this.janela = 0; this.cdJanela = 0; this.invul = 0; this.perseg = 0; this.maoAlt = false; this.dashing = false; this.tRajada = 9; this.brilhoHit = 0;
     this.comboTomado = 0; this.tCombo = 0; this.tKi = 0; this.pararRaio(); this.cargaL = 1; this.recarga = false; this.negou = 0; this.sopro = null; this.cdGelo = 0; this.gelo.visible = false; this.quicou = false; this.chute = 0; this.mexe = V();
@@ -77,7 +79,7 @@ export class Lutador {
     if (!this.derrotado) this.ki = Math.min(R.ki, this.ki + R.kiNatural * dt);
     if (!this.derrotado && this.estado !== 'espera') this.hab = Math.min(R.habMax, this.hab + dt / R.habTempo);
     if (!this.laser && this.cargaL < 1) { this.cargaL = Math.min(1, this.cargaL + dt / R.laserDescanso); if (this.cargaL >= 1) { this.recarga = false; if (this.jogo.fase === 'luta') tocar('pronto'); } } this.negou -= dt;
-    this.janelaS -= dt; this.cdS -= dt; this.passo -= dt; this.cdPasso -= dt; this.dragao -= dt; if (this.estado !== 'livre') this.passo = this.dragao = 0;
+    this.janelaS -= dt; this.cdS -= dt; this.cdSumir -= dt; this.passo -= dt; this.cdPasso -= dt; this.dragao -= dt; if (this.estado !== 'livre') this.passo = this.dragao = 0;
     const vinhaDash = this.dashing && this.passo <= 0; this.dashing = false; let aura = 0; this.cdGelo -= dt;
     if (this.gelo.visible && this.estado !== 'congelado') this.quebrarGelo();
     const solto = ['livre', 'ataque', 'defesa', 'ki', 'segurando', 'raio', 'percepcao', 'bola', 'especial', 'metralha', 'agarrar'].includes(this.estado);
@@ -276,7 +278,8 @@ export class Lutador {
   }
   sumirAtacar() {
     const R = REGRAS, o = this.alvo; if (this.ki < R.barra || ['caido', 'vitoria'].includes(o.estado) || o.derrotado) return false;
-    this.ki -= R.barra; this.sumirAtras('INVESTIDA!'); this.invul = 0.12; o.meio(a); this.pos.y = Math.max(0, o.pos.y); this.mirar(1, 99); this.atacar(0, this.forteG = { ...this.estilo.some, bate: 0.17, dur: 0.54, altura: 0, dano: 46, lanca: 32, carga: 0.4 }); return true;
+    if (this.cdSumir > 0) { this.jogo.aviso(this, 'INVESTIDA RECARREGANDO'); tocar('falhou'); return false; }
+    this.cdSumir = R.sumirDescanso; this.ki -= R.barra; this.sumirAtras('INVESTIDA!'); this.invul = 0.12; o.meio(a); this.pos.y = Math.max(0, o.pos.y); this.mirar(1, 99); this.atacar(0, this.forteG = { ...this.estilo.some, bate: R.sumirBate, dur: R.sumirBate + 0.37, altura: 0, dano: 46, lanca: 32, carga: 0.4 }); return true;
   }
   // empurra o rival para longe se ele estiver perto
   estourar(raio, dano) {
