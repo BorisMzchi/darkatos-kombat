@@ -60,9 +60,9 @@ export class IA {
   novo(p, t) { this.cacou = false; this.plano = p; this.t = t; }
   escolher(eu, o, d) {
     const r = Math.random(), k = this.n.ritmo; this.lado = Math.random() < 0.5 ? -1 : 1; this.alto = Math.random() < 0.35 ? ale(1, 7) : 0;
-    this.querUlt = !this.n.mole && Math.random() < 0.5;
+    this.querUlt = !this.n.mole && eu.temEspecial && Math.random() < 0.5;
     if (this.n.mole && Math.random() < 0.5) return this.novo('olhar', ale(0.8, 2)); // no Fácil ele hesita bastante
-    if (!this.n.mole && eu.cfg.especial && eu.ki >= 99.5 && d < 40 && o.estado !== 'caido') return this.novo('ult', 0.5);
+    if (!this.n.mole && eu.temEspecial && eu.ki >= 99.5 && d < 40 && o.estado !== 'caido') return this.novo('ult', 0.5);
     const aberto = ['ki', 'atingido', 'arremessado', 'caido', 'congelado'].includes(o.estado);
     if (eu.pod.sopro && eu.hab >= REGRAS.habCusto && o.cdGelo <= 0 && d > 2.5 && d < 12 && r < 0.24) return this.novo('sopro', 0.6);
     if (eu.pod.agarrao && eu.hab >= REGRAS.habCusto && d > 1.5 && d < 11 && !['caido', 'arremessado'].includes(o.estado) && r < (o.estado === 'defesa' ? 0.5 : 0.24)) return this.novo('sopro', 0.6);

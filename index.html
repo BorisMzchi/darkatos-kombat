@@ -15,8 +15,9 @@
 <div id="linhas"></div><div id="flash"></div>
 
 <div id="hud" hidden>
-  <div class="placar p1"><img alt=""><div><b class="nome"></b><div class="vida"><i class="fant"></i><i class="cheia"></i></div><div class="ki"><i></i></div><div class="hab"><u></u><u></u><u></u><u></u><u></u><div class="laser" hidden><b>LASER</b><span><i></i></span></div></div></div></div>
-  <div class="placar p2"><img alt=""><div><b class="nome"></b><div class="vida"><i class="fant"></i><i class="cheia"></i></div><div class="ki"><i></i></div><div class="hab"><u></u><u></u><u></u><u></u><u></u><div class="laser" hidden><b>LASER</b><span><i></i></span></div></div></div></div>
+  <div class="placar p1"><img alt=""><div><b class="nome"></b><div class="vida"><i class="fant"></i><i class="cheia"></i></div><div class="ki"><i></i></div><div class="hab"><u></u><u></u><u></u><u></u><u></u><div class="laser" hidden><b>LASER</b><span><i></i></span></div><b class="esp">ESPECIAL</b></div></div></div>
+  <div class="placar p2"><img alt=""><div><b class="nome"></b><div class="vida"><i class="fant"></i><i class="cheia"></i></div><div class="ki"><i></i></div><div class="hab"><u></u><u></u><u></u><u></u><u></u><div class="laser" hidden><b>LASER</b><span><i></i></span></div><b class="esp">ESPECIAL</b></div></div></div>
+  <div id="tempo"><b></b><div><span></span><span></span></div></div>
   <div id="combo"></div><div id="golpe"></div><div id="dica"></div><div id="alvo"><i></i><span></span></div>
   <div id="choque" hidden><b>APERTE SOCO SEM PARAR!</b><div><i></i></div></div>
 </div>
@@ -33,6 +34,12 @@
     <nav id="inicio" aria-label="Menu principal"><svg class="lamina" viewBox="0 0 90 100" aria-hidden="true"><use href="#ponta"/></svg><svg class="lamina baixo" viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="bronze" x1="0" x2="1"><stop stop-color="#6d3f1d"/><stop offset=".45" stop-color="#f0c08a"/><stop offset="1" stop-color="#8a5227"/></linearGradient></defs><g id="ponta" stroke="#1c0d05" stroke-width="2" stroke-linejoin="round" fill="url(#bronze)"><path d="M30 78C8 62 6 36 26 20 20 40 28 52 42 58 46 34 62 14 88 4 72 22 62 46 54 78Z"/><path d="M42 58C40 40 44 26 52 14 52 30 54 40 58 50Z"/><rect x="26" y="76" width="32" height="8" rx="2"/><rect x="30" y="84" width="24" height="16"/></g></svg><i id="marca" aria-hidden="true"><svg viewBox="0 0 330 60" preserveAspectRatio="none"><path d="M46 30Q62 26 70 8H326M46 30Q62 34 70 52H296" fill="none" stroke="#d99a5b" stroke-width="3"/></svg><b></b></i><button class="sel" data-a="lutar">Lutar</button><button data-a="treino">Treino</button><button data-a="controles">Controles</button><button data-a="opcoes">Opções</button></nav>
     <h2 id="etapa" role="status"></h2>
     <div id="grade"></div>
+    <div id="partida">
+      <div class="opcao"><span id="oRounds">Rounds</span><button data-o="rounds" aria-describedby="oRounds"></button></div>
+      <div class="opcao"><span id="oTempo">Tempo do round</span><button data-o="tempo" aria-describedby="oTempo"></button></div>
+      <div class="opcao"><span id="oMusica">Música de fundo</span><button data-o="musica" aria-describedby="oMusica"></button></div>
+      <button id="irLuta">Começar a luta</button>
+    </div>
   </section>
   <div id="vs" aria-hidden="true">VS</div>
   <footer>

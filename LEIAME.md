@@ -26,7 +26,7 @@ Há dois esquemas de controle, no estilo Sparking! ZERO. Troque em **Controles**
 | Subir / descer | Espaço / C | LB / LT | RB / RT |
 | Carregar ki | U | RT | LT |
 | Raio especial (3 barras) | I | RT + Y | LT + Y |
-| **Ataque especial com cena (5 barras)** | P | RT + B | LT + B |
+| **Ataque especial com cena (5 barras, 1 por round)** | P | RT + B | LT + B |
 | Habilidade (2 estoques): Sopro Congelante, Agarrão ou Passo do Trovão | O | RT + X | LT + X |
 | Dragon Dash | U + Shift | RT + A | LT + A |
 | Z Burst Dash (1 barra) | U + Shift Shift | RT + A A | LT + A A |
@@ -37,6 +37,10 @@ Há dois esquemas de controle, no estilo Sparking! ZERO. Troque em **Controles**
 | Pausa / som | Esc / M (o M só vale fora da luta) | Menu (☰) | igual |
 | Lista de combos (pausa a luta) | Tab | direcional ↑ | igual |
 | Recomeçar (só no Treino) | R | View (⧉) | igual |
+
+**Rounds e tempo:** depois de escolher os lutadores, a tela "Prepare a luta" define o número de rounds (1, melhor de 3 ou melhor de 5), o tempo de cada um (30, 60, 99 segundos, 3 minutos ou sem limite) e a música de fundo. As escolhas ficam salvas. Quando o tempo acaba, vence o round quem tem mais vida; com vidas iguais, o round se repete. O relógio para durante as cenas. No Treino não há rounds nem tempo.
+
+**Especial e ultimate:** cada lutador tem um ataque especial por round ("ESPECIAL" fica riscado no placar depois de usado), mesmo que ele erre. O ultimate (cena final) só acontece quando o especial mata no round que fecha a luta para quem ataca, por exemplo com 1 a 0 ou 1 a 1 na melhor de 3. Nos outros rounds, o especial que mata termina em K.O. comum.
 
 **Ataque especial:** com o ki cheio, o lutador carrega, avança e, se acertar, começa a cena (Dedos: Fúria de Aço; Marcão do Mal: Final Flash; Boris: Tempestade Final). Defender ou desviar do avanço evita a cena.
 
@@ -101,7 +105,7 @@ Os amigos podem gravar pela página https://claude.ai/artifact/3DW6N9L3JYXiphz6y
 
 **Falas por rival:** `<lutador>_<evento>_<rival>.wav` só toca contra aquele adversário (ex.: `boris_vitoria_dedos.wav`). Existem para `entrada`, `vitoria`, `provocacao` e o `especial_acerto` do Marcão contra o Boris; ficam nos blocos `para(...)` do `src/falas.js`, e `PUXA` diz quem começa a conversa de cada dupla. Sem gravação, a entrada aparece só com legenda e os outros momentos usam a fala comum.
 
-As falas do narrador já estão prontas em `vozes/narrador/`, na mesma voz da seleção de personagens. Para refazer, rode `node ferramentas/narrador.mjs`.
+As falas do narrador já estão prontas em `vozes/narrador/`, na mesma voz da seleção de personagens. A voz do narrador é a gravação do Boris em `guardados/narrador.mp3`, cortada por `ferramentas/cortar_narrador.py`. Os anúncios de round, "Tempo esgotado" e "Empate" ainda usam a voz sintética de `node ferramentas/narrador.mjs`, que só gera as falas que faltam (ou as citadas no comando).
 
 As gravações originais dos amigos ficam em `guardados/dublagem-original/`. As que o jogo usa têm o volume nivelado: `python3 ferramentas/nivelar.py pasta_original vozes/marcao`.
 
@@ -112,7 +116,7 @@ As gravações originais dos amigos ficam em `guardados/dublagem-original/`. As 
 | `src/personagens.js` | Elenco: nome, atributos, cor, modelo |
 | `src/lutador.js` | Regras e números de dano, ki e velocidade (no topo) |
 | `src/modelo.js` | Poses dos golpes, boneco por código, adaptação de `.glb` |
-| `src/finais.js` | Cenas finais: tocam quando o ataque especial mata o rival (Dedos: Fim do Mundo; Boris: Noite sem Lua; Marcão: Último Pôr do Sol) |
+| `src/finais.js` | Cenas finais (ultimate): tocam quando o ataque especial mata o rival no round que fecha a luta (Dedos: Fim do Mundo; Boris: Noite sem Lua; Marcão: Último Pôr do Sol) |
 | `src/vitrine.js` | O fundo do menu principal: noite, lutador no meio e rosto gigante; a dupla troca a cada 9 s |
 | `src/astros.js` | A lua e o sol das cenas finais |
 | `src/terra.js` | O planeta Terra que racha e explode |
@@ -141,6 +145,6 @@ O gasto do laser do Dedos fica em `REGRAS`, no `src/lutador.js`: `laserKi` (ki p
 
 ## Efeitos sonoros
 
-As músicas tema ficam em `musicas/` e são ligadas ao lutador pelo campo `tema`, em `src/personagens.js`. Tocam nas lutas dele; se os dois tiverem tema, vale o do jogador 1.
+As músicas tema ficam em `musicas/` e são ligadas ao lutador pelo campo `tema`, em `src/personagens.js`. O tema só toca nas cenas do lutador: fala de entrada, ataque especial, ultimate e vitória. **Música de fundo:** qualquer outro áudio colocado em `musicas/` (mp3, ogg, wav...) aparece sozinho na tela "Prepare a luta", com o nome do arquivo. "Sorteada" escolhe uma por luta.
 
 Os efeitos ficam em `sons/`: parte são gravações em domínio público (CC0) e parte são áudios enviados pelo Boris, recortados (os originais estão em `guardados/`, e os direitos deles não foram verificados). A lista de origens está em `sons/CREDITOS.md`. Para trocar um, substitua o arquivo de mesmo nome (`punho_1.ogg`, `punho_2.ogg`...). O jogo sorteia uma versão a cada vez; a quantidade de versões fica em `SONS`, no `src/som.js`. As misturas são feitas por `ferramentas/sons.py`.

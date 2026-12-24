@@ -2,11 +2,12 @@
 // Usa o kokoro-js de ~/Downloads/animated-shorts-skill e o fonetizador de ~/projetos/passado-secreto.
 import { pathToFileURL } from 'node:url'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { ROTEIRO } from '../src/falas.js';
-const so = process.argv.slice(2), L = ROTEIRO.narrador.falas.filter((f) => (so.length ? so.includes(f.evento) : !['dedos', 'marcao', 'boris'].includes(f.evento))); // os nomes já existem em vozes/dedos.mp3, vozes/marcao.mp3 e vozes/boris.mp3
+const so = process.argv.slice(2), L = ROTEIRO.narrador.falas.filter((f) => (so.length ? so.includes(f.evento) : !fs.existsSync(new URL(`../vozes/narrador/${f.arquivo}.mp3`, import.meta.url)))); // sem nomes de evento, só faz o que falta: a voz do narrador é a do Boris (cortar_narrador.py)
 const { KokoroTTS } = await import(pathToFileURL(os.homedir() + '/Downloads/animated-shorts-skill/node_modules/kokoro-js/dist/kokoro.js').href), PT = os.homedir() + '/projetos/passado-secreto/', d = fs.mkdtempSync(path.join(os.tmpdir(), 'narrador-'));
 fs.writeFileSync(d + '/in.json', JSON.stringify(L.map((f) => f.texto))); execFileSync(PT + '.ptvenv/bin/python', ['-I', PT + 'ph.py', d + '/in.json', d + '/out.json'], { stdio: 'inherit' }); const ph = JSON.parse(fs.readFileSync(d + '/out.json'));
 L.forEach((f, i) => { if (f.texto === 'Lutem!') ph[i] = 'lˈuteɪ̃ɲ!'; }); // o fonetizador lê "Lutang"
 L.forEach((f, i) => { ph[i] = ph[i].replace(/^boɾˈi/, 'bˈɔɾi'); }); // Bóris, com o acento no começo
+L.forEach((f, i) => { ph[i] = ph[i].replace(/^\S+/, (x) => (/^Round /.test(f.texto) ? 'ɹˈaʊnd' : x)); }); // em inglês
 L.forEach((f, i) => { if (f.evento === 'ultimate') ph[i] = 'ˈʌltɪmət!'; }); // em inglês
 const t = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' }), dest = new URL('../vozes/narrador/', import.meta.url).pathname;
 for (let i = 0; i < L.length; i++) {

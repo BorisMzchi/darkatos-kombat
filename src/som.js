@@ -48,17 +48,24 @@ export function dizer(id, ev) {
 export function calar() { for (const id in dub) { try { dub[id].atual?.stop(); } catch { /* já parou */ } } }
 function ajustar() { const v = som.vol; saida.gain.value = som.mudo ? 0 : 0.5 * v.geral; efeitos.gain.value = v.efeitos; vozesG.gain.value = v.vozes; musicaG.gain.value = v.musica; }
 /* ---- música: uma por vez, em repetição ---- */
+/** os arquivos de áudio da pasta musicas/, para escolher antes da luta (o servidor do jogo lista a pasta) */
+export async function listarMusicas() {
+  try {
+    const r = await fetch('musicas/'); if (!r.ok) return []; const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    return [...doc.querySelectorAll('a[href]')].map((x) => decodeURIComponent(x.getAttribute('href'))).filter((n) => /^[^/?]+\.(mp3|ogg|oga|opus|wav|m4a|aac|flac)$/i.test(n)).map((n) => 'musicas/' + n).sort();
+  } catch { return []; }
+}
 let faixa = null; const FAIXAS = {};
-/** toca a música do arquivo u no nível dado (0 a 1); null desliga. Pode ser chamada a cada quadro. volta = começar do início */
-export function musica(u, nivel = 1, volta = false) {
+/** toca a música do arquivo u no nível dado (0 a 1); null desliga. Pode ser chamada a cada quadro. segue = se estava parada, continuar de onde parou em vez de começar do início */
+export function musica(u, nivel = 1, segue = false) {
   if (!ctx) return; const t = ctx.currentTime;
   if (faixa && faixa.u !== u) { const f = faixa; faixa = null; f.nivel = 0; f.g.gain.setTargetAtTime(0, t, 0.25); setTimeout(() => { if (faixa !== f) f.el.pause(); }, 1200); }
   if (!u) return;
   if (!faixa) {
     if (!FAIXAS[u]) { const el = new Audio(u), g = ctx.createGain(); el.loop = true; g.gain.value = 0; ctx.createMediaElementSource(el).connect(g); g.connect(musicaG); FAIXAS[u] = { u, el, g, nivel: 0 }; }
-    faixa = FAIXAS[u]; volta = true;
+    faixa = FAIXAS[u]; if (!segue) faixa.el.currentTime = 0;
   }
-  if (volta) faixa.el.currentTime = 0; if (faixa.el.paused && !document.hidden) faixa.el.play().catch(() => {});
+  if (faixa.el.paused && !document.hidden) faixa.el.play().catch(() => {});
   if (nivel !== faixa.nivel) { faixa.nivel = nivel; faixa.g.gain.setTargetAtTime(nivel, t, 0.35); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) faixa?.el.pause(); });

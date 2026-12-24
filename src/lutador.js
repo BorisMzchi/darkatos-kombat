@@ -51,10 +51,12 @@ export class Lutador {
     this.estado = 'livre'; this.t = 0; this.golpe = null; this.n = 0; this.buffer = null; this.no = null; this.cmd = ''; this.zPreso = 0; this.segura = 0;
     this.cdKi = 0; this.janela = 0; this.cdJanela = 0; this.invul = 0; this.perseg = 0; this.maoAlt = false; this.dashing = false; this.tRajada = 9; this.brilhoHit = 0;
     this.comboTomado = 0; this.tCombo = 0; this.tKi = 0; this.pararRaio(); this.cargaL = 1; this.recarga = false; this.negou = 0; this.sopro = null; this.cdGelo = 0; this.gelo.visible = false; this.quicou = false; this.chute = 0; this.mexe = V();
-    this.avisouVida = false; this.fuga = this.nBate = 0; this.stats = { golpes: 0, dano: 0, maiorCombo: 0 };
+    this.usouEsp = false; this.avisouVida = false; this.fuga = this.nBate = 0; this.stats = { golpes: 0, dano: 0, maiorCombo: 0 };
   }
   get peito() { return this._p ||= V(); }
   get noAr() { return this.pos.y > 0.06; }
+  /** o ataque especial só sai uma vez por round (no Treino, à vontade) */
+  get temEspecial() { return !!this.cfg.especial && (!this.usouEsp || !!this.jogo.treino); }
   get derrotado() { return this.vida <= 0; }
   muda(e) { this.estado = e; this.t = 0; }
 
@@ -250,7 +252,8 @@ export class Lutador {
   // técnicas que saem parado, andando ou carregando ki
   tecnica(it) {
     const R = REGRAS;
-    if (it.ultP && this.cfg.especial && this.ki >= R.ki - 0.5) { this.ki = 0; this.invul = 0.85; this.soltou = false; this.muda('especial'); tocar('carga'); tocar('ki'); this.jogo.aviso(this, this.cfg.especial.nome.toUpperCase() + '!'); this.jogo.fala(this, 'especial_inicio'); return true; }
+    if (it.ultP && this.cfg.especial && !this.temEspecial) { this.jogo.aviso(this, 'ESPECIAL JÁ USADO NESTE ROUND'); tocar('falhou'); }
+    else if (it.ultP && this.cfg.especial && this.ki >= R.ki - 0.5) { this.ki = 0; this.usouEsp = true; this.invul = 0.85; this.soltou = false; this.muda('especial'); tocar('carga'); tocar('ki'); this.jogo.aviso(this, this.cfg.especial.nome.toUpperCase() + '!'); this.jogo.fala(this, 'especial_inicio'); return true; }
     if (it.sumirP && this.sumirAtacar()) return true;
     if (it.raioP && this.ki >= R.raioKi) { this.iniciarRaio(); return true; }
     if (it.esp2P && this.hab >= R.habCusto) {

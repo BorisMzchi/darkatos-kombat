@@ -1,4 +1,4 @@
-// Cenas finais: tocam no lugar do último trecho do ataque especial quando ele vai matar o rival.
+// Cenas finais (ultimate): tocam no lugar do último trecho do ataque especial quando ele vai matar o rival E esse round decide a luta (jogo.decide).
 // dano = o dano que o último trecho daria; partes = trechos iguais aos dos ROTEIROS de especial.js. A última parte fica no ar até o jogador sair da tela de resultado.
 import * as THREE from 'three';
 import { tocar, dizer, duracaoFala, calar, abafar } from './som.js';

@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:4px 6px;
 body.controle button:focus{outline:5px solid var(--mar);outline-offset:4px}
 #recado:empty{display:none}
 body::before,body::after{content:'';position:fixed;left:0;right:0;height:11vh;background:#000;z-index:5;transition:translate .25s;pointer-events:none}body::before{top:0;translate:0 -100%}body::after{bottom:0;translate:0 100%}
-body.cine::before,body.cine::after{translate:0 0}body.cine #dica,body.cine #combo{display:none}body.cine .placar{z-index:6;opacity:.85}
+body.cine::before,body.cine::after{translate:0 0}body.cine #dica,body.cine #combo,body.cine #tempo{display:none}body.cine .placar{z-index:6;opacity:.85}
 
 /* menu principal: barra com lâminas à esquerda, lutadores no resto da tela (src/vitrine.js) */
 #inicio{--h:clamp(50px,9vh,76px);display:none;position:relative;flex-direction:column;width:min(440px,84vw);margin-top:calc(var(--h)*1.15);padding-left:78px}#menu.inicio #inicio{display:flex}
@@ -141,3 +141,17 @@ body.final #fim{background:#0000;place-items:end center;padding-bottom:4vh}body.
 .xb.ana{background:#4a4a55;border:3px solid #1b1b22;font-size:14px;box-shadow:none}.xb.aperta{outline:2px solid #ff8a3c}.xb.mini{font-size:13px}
 .xb.cruz{border-radius:4px;background:linear-gradient(#1b1b22,#1b1b22) center/9px 100% no-repeat,linear-gradient(#1b1b22,#1b1b22) center/100% 9px no-repeat;box-shadow:none}.xb.cruz::before{content:'';width:9px;height:9px;background:#ff8a3c;translate:0 -8px;clip-path:polygon(50% 0,100% 100%,0 100%)}
 #combos kbd.xbox,#teclas kbd.xbox{background:none;border:0;padding:0;min-width:0;white-space:nowrap}#combos kbd.xbox+kbd.xbox{margin-left:7px}#dica .xb{margin:0 2px}#tabelas td:last-child{line-height:30px}
+
+/* tempo, rounds e ataque especial do round */
+#tempo{position:absolute;left:50%;top:14px;translate:-50%;text-align:center;color:#fff}#tempo[hidden]{display:none}
+#tempo b{display:block;font:400 clamp(34px,4vw,52px)/1 'Dela Gothic One',Impact,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}#tempo b.acaba{color:#ff5a3c}
+#tempo div{display:flex;justify-content:space-between;gap:16px;margin-top:6px}#tempo span{display:flex;gap:6px}#tempo span:first-child{flex-direction:row-reverse}
+#tempo u{width:17px;height:17px;border:3px solid var(--ink);border-radius:50%;background:#2b2740}#tempo u.ok{background:var(--sol);box-shadow:0 0 8px #ffd21f}
+.esp{margin:0 8px;font-size:13px;line-height:16px;color:var(--sol);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.esp.usado{color:#8d86a8;text-decoration:line-through}
+#opcoes label{min-height:42px}
+/* tela da partida, depois da escolha dos lutadores */
+#partida{display:none;padding:14px;gap:10px;background:#1a0606;border:3px solid var(--ouro);outline:1px solid #7a4f17;outline-offset:4px;box-shadow:0 0 50px #000}#menu.partida #partida{display:grid}#menu.partida #grade{display:none}
+#partida .opcao{text-align:left}#partida .opcao span{display:block;font-size:18px;margin-bottom:2px}
+#partida button{width:100%;min-height:46px;padding:6px 12px;font:700 21px/1.2 'Barlow Condensed',sans-serif;color:var(--claro);background:#2a0d0b;border:2px solid #7a4f17;box-shadow:none;transform:none}
+#partida button:hover{background:#5a1a12}#partida button:focus{border-color:var(--claro);background:#5a1a12;outline:none}
+#partida #irLuta{margin-top:6px;min-height:54px;font:800 28px/1 'Grenze Gotisch',serif;color:#1a0606;background:var(--ouro)}#partida #irLuta:focus{background:var(--claro);outline:3px solid #ff4a33}

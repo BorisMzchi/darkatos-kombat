@@ -18,7 +18,7 @@ export class Especial {
     const grito = a.cfg.especial.cena === 'flash' ? this.roteiro.slice(0, 4).reduce((s, r) => s + r.dur, 0) : 0; this.vozEm = Math.max(0, grito - duracaoFala(a.cfg.id, this.jogo.evento(a, 'especial_acerto')) - 0.08); if (!grito) this.vozEm = 0; if (a.cfg.especial.cena === 'tempestade') this.vozEm = restaFala(a.cfg.id) + 0.12; this.prox();
   }
   get lado() { return this._l ||= V(); }
-  prox() { this.i++; this.t = 0; const F = FINAIS[this.a.cfg.especial.cena]; if (F && !this.jogo.treino && this.roteiro !== F.partes && this.i === this.roteiro.length - 1 && this.v.vida - F.dano * (this.a.multDano ?? 1) * this.a.cfg.energia <= 1) { this.roteiro = F.partes; this.i = 0; } const r = this.roteiro[this.i]; if (!r) return this.fim(); this._l = V().crossVectors(this.dir, UP).normalize(); r.ini?.(this); }
+  prox() { this.i++; this.t = 0; const F = FINAIS[this.a.cfg.especial.cena]; if (F && this.jogo.decide(this.a) && this.roteiro !== F.partes && this.i === this.roteiro.length - 1 && this.v.vida - F.dano * (this.a.multDano ?? 1) * this.a.cfg.energia <= 1) { this.roteiro = F.partes; this.i = 0; } const r = this.roteiro[this.i]; if (!r) return this.fim(); this._l = V().crossVectors(this.dir, UP).normalize(); r.ini?.(this); }
   passo(dt) {
     const r = this.roteiro[this.i]; if (!r) return; this.t += dt; const { a, v } = this;
     if (this.vozEm !== null && (this.vozEm -= dt) <= 0) { this.vozEm = null; this.jogo.fala(a, 'especial_acerto'); }
