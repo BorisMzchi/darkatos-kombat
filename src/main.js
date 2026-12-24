@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { aquecer } from './cenario.js';
 import { PERSONAGENS } from './personagens.js';
-import { Corpo, finura, fundo, soBorda } from './modelo.js';
+import { Corpo, reflexo } from './modelo.js';
 import { Arena } from './arena.js';
 import { Efeitos } from './efeitos.js';
 import { Lutador, REGRAS } from './lutador.js';
@@ -25,6 +25,7 @@ let escala = Math.min(devicePixelRatio, 1.75);
 function medir() { render.setPixelRatio(escala); render.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); const alt = innerHeight * escala * 0.9; fx.brilho.m.material.uniforms.alt.value = alt; fx.poeira.m.material.uniforms.alt.value = alt; }
 
 const arena = new Arena(cena), cenario = cena.children.filter((o) => !o.isLight && o !== arena.sol.target), hemi = cena.children.find((o) => o.isHemisphereLight), contra = new THREE.PointLight('#fff', 0, 12); cena.add(contra);
+cena.environment = reflexo(render); cena.onBeforeRender = () => { cena.environmentIntensity = hemi.intensity * 0.32; }; // o reflexo escurece junto com a luz do ambiente
 const fx = new Efeitos(cena), entrada = new Entrada(); fx.camera = cam;
 addEventListener('resize', medir); medir();
 
@@ -76,7 +77,7 @@ function letreiro(txt, dur = 1) { const e = $('#letreiro'); e.textContent = txt;
 let claro = 0; function clarao(v) { if (!calmo) claro = Math.max(claro, v); }
 
 // fotografa a cabeça de cada lutador para as cartas e o placar
-const estudio = new THREE.Scene(); estudio.add(new THREE.HemisphereLight('#fff', '#99a', 1.7)); const luzE = new THREE.DirectionalLight('#fff', 2.4); luzE.position.set(2, 3, 4); estudio.add(luzE);
+const estudio = new THREE.Scene(); estudio.environment = cena.environment; estudio.environmentIntensity = 0.45; estudio.add(new THREE.HemisphereLight('#fff', '#99a', 1.7)); const luzE = new THREE.DirectionalLight('#fff', 2.4); luzE.position.set(2, 3, 4); estudio.add(luzE);
 function foto(corpo) {
   const c = document.createElement('canvas'); c.width = 240; c.height = 192; const cf = new THREE.PerspectiveCamera(20, 1.25, 0.1, 20), pai = corpo.raiz.parent, pos = corpo.raiz.position.clone(), rot = corpo.raiz.rotation.y;
   estudio.add(corpo.raiz); corpo.raiz.position.set(0, 0, 0); corpo.raiz.rotation.y = 0; for (let i = 0; i < 3; i++) corpo.animar(corpo.cfg.postura ? { clipe: corpo.cfg.postura, t: 0 } : corpo.cfg.repouso || 'heroi', 1, 30); corpo.raiz.updateMatrixWorld(true);
@@ -173,7 +174,7 @@ const camB = new THREE.PerspectiveCamera(22, 1, 0.1, 50), alvoB = V(), vitrine =
 function salao(dt) {
   const W = innerWidth, H = innerHeight, larg = Math.max(120, Math.round((W - $('#moldura').offsetWidth) / 2 + 40)), sol = arena.sol;
   for (const o of cenario) o.visible = false; const sh = sol.shadow, sc = sh.camera; if (sc.right !== 1.4) { sc.left = sc.bottom = -1.4; sc.right = sc.top = 1.4; sh.normalBias = 0.012; sc.updateProjectionMatrix(); }
-  finura.value = 0.4; fundo.value = 0.014; soBorda.value = 1; render.setClearColor(0, 0); render.setScissorTest(false); render.clear(); render.setScissorTest(true); const auto = render.autoClear; render.autoClear = false;
+  render.setClearColor(0, 0); render.setScissorTest(false); render.clear(); render.setScissorTest(true); const auto = render.autoClear; render.autoClear = false;
   if (etapa < 0) { jogo.l.forEach((l) => { if (l) l.corpo.raiz.visible = false; }); vitrine.desenhar(render, dt, W, H); } else
   jogo.l.forEach((l, i) => {
     if (!l) return; const s = i ? 1 : -1, c = etapa === i && cur === elenco.length, k = c ? 0 : i > etapa ? 0.3 : 1, e = l.cfg.altura / 1.8; entradaBusto[i] *= Math.exp(-dt * 9);
@@ -184,7 +185,7 @@ function salao(dt) {
     contra.color.set(l.corR); contra.position.set(x + s * 0.75, cab.y + 0.35, z - 0.55); contra.intensity = c ? 1.5 : 5 * k;
     jogo.l.forEach((o) => { if (o) o.corpo.raiz.visible = o === l; }); render.setViewport(i ? W - w : 0, 0, w, H); render.setScissor(i ? W - w : 0, 0, w, H); render.render(cena, camB);
   });
-  jogo.l.forEach((o) => { if (o) o.corpo.raiz.visible = true; }); render.autoClear = auto; finura.value = 1; fundo.value = 0.006; soBorda.value = 0; render.setScissorTest(false); render.setViewport(0, 0, W, H);
+  jogo.l.forEach((o) => { if (o) o.corpo.raiz.visible = true; }); render.autoClear = auto; render.setScissorTest(false); render.setViewport(0, 0, W, H);
 }
 function voltarArena() {
   for (const o of cenario) o.visible = true; arena.reiniciar(); const sh = arena.sol.shadow, sc = sh.camera; sc.left = sc.bottom = -26; sc.right = sc.top = 26; sh.normalBias = 0.12; sc.updateProjectionMatrix(); arena.sol.intensity = 2.6; hemi.intensity = 1.5; contra.intensity = 0;

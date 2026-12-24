@@ -41,7 +41,7 @@ export class Lutador {
     this.pod = cfg.poderes || {}; this.corR = cfg.corRaio || cfg.cor;
     this.rv = new RaioVisual(jogo.cena, this.corR); if (this.pod.olhos || cfg.especial?.cena === 'flash') this.rv2 = new RaioVisual(jogo.cena, this.corR, true);
     if (cfg.espada) this.rastro = new Rastro(jogo.cena, cfg.espada.cor || this.corR);
-    this.gelo = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshToonMaterial({ color: '#aee9ff', transparent: true, opacity: 0.55, depthWrite: false, emissive: '#3a86b8', emissiveIntensity: 0.5 }));
+    this.gelo = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: '#aee9ff', transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.12, flatShading: true, emissive: '#3a86b8', emissiveIntensity: 0.5 }));
     this.gelo.scale.set(0.72, 1.12, 0.62).multiplyScalar(cfg.altura / 1.8); this.gelo.position.y = cfg.altura * 0.52; this.gelo.rotation.y = 0.4; this.gelo.visible = false; corpo.raiz.add(this.gelo);
     this.reset(V());
   }

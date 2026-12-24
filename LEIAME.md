@@ -87,6 +87,8 @@ Depois do esqueleto, prenda o rosto ao osso da cabeça, senão a boca e o queixo
 
 Se a boca vier borrada da textura, `node boca.mjs entrada.glb saida.glb` limpa a região e desenha uma boca nítida por cima (medidas feitas para o Boris). É o último passo, depois do esqueleto.
 
+**Textura realista (último passo):** `python3 detalhe.py original.glb modelos/fulano.glb saida.glb` (precisa de `numpy` e `opencv-python`). Ele leva para o modelo leve o relevo da malha original, a sombra das dobras e o tipo de material (pele, cabelo, metal, tecido). Guarde o `.glb` original da IA até fazer isso: sem ele o lutador entra só com a cor. O material fica em `real()`, no `src/modelo.js`. Rode sempre a partir do modelo sem os mapas, senão a cor é escurecida duas vezes.
+
 Se pontas das mãos ou dos pés esticarem nos golpes, rode `node pesos.mjs entrada.glb saida.glb`.
 
 Se o autorig parar com "junta ... fora da mao", use `PYTHONPATH=~/jjk-fangame/tools/autorig python3 ferramentas/autorig_mao.py entrada.glb saida.glb`, que trata a mão como uma peça só.
@@ -105,7 +107,7 @@ Os amigos podem gravar pela página https://claude.ai/artifact/3DW6N9L3JYXiphz6y
 
 **Falas por rival:** `<lutador>_<evento>_<rival>.wav` só toca contra aquele adversário (ex.: `boris_vitoria_dedos.wav`). Existem para `entrada`, `vitoria`, `provocacao` e o `especial_acerto` do Marcão contra o Boris; ficam nos blocos `para(...)` do `src/falas.js`, e `PUXA` diz quem começa a conversa de cada dupla. Sem gravação, a entrada aparece só com legenda e os outros momentos usam a fala comum.
 
-As falas do narrador já estão prontas em `vozes/narrador/`, na mesma voz da seleção de personagens. A voz do narrador é a gravação do Boris em `guardados/narrador.mp3`, cortada por `ferramentas/cortar_narrador.py`. Os anúncios de round, "Tempo esgotado" e "Empate" ainda usam a voz sintética de `node ferramentas/narrador.mjs`, que só gera as falas que faltam (ou as citadas no comando).
+As falas do narrador já estão prontas em `vozes/narrador/`, na mesma voz da seleção de personagens. A voz do narrador é a gravação do Boris (`guardados/narrador.mp3` e `guardados/narrador_rounds.mp3`), cortada por `ferramentas/cortar_narrador.py`. `node ferramentas/narrador.mjs` gera com voz sintética só o que faltar, por exemplo o nome de um lutador novo.
 
 As gravações originais dos amigos ficam em `guardados/dublagem-original/`. As que o jogo usa têm o volume nivelado: `python3 ferramentas/nivelar.py pasta_original vozes/marcao`.
 

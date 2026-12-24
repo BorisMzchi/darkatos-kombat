@@ -8,25 +8,44 @@ import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 const G = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-const faixas = new THREE.DataTexture(new Uint8Array([120, 195, 255]), 3, 1, THREE.RedFormat);
-faixas.minFilter = faixas.magFilter = THREE.NearestFilter;
-faixas.needsUpdate = true;
-// na tela de escolha (1), a luz que vem de trás só acende a borda, em vez de pintar o rosto em faixas
-export const soBorda = { value: 0 };
-const LUZ = THREE.ShaderChunk.lights_toon_pars_fragment.replace('void RE_Direct_Toon', 'uniform float soBorda;\nvoid RE_Direct_Toon').replace(/vec3 irradiance = getGradientIrradiance\([^;]*;/, (l) => l + '\n\tif (soBorda > .5 && directLight.direction.z < 0.) irradiance = directLight.color * step(.42, dot(geometryNormal, directLight.direction));');
-export const toon = (p) => { const m = new THREE.MeshToonMaterial({ gradientMap: faixas, ...p }); m.onBeforeCompile = (s) => { s.uniforms.soBorda = soBorda; s.fragmentShader = s.fragmentShader.replace('#include <lights_toon_pars_fragment>', LUZ); }; return m; };
-
-// a tela de escolha afina o contorno, porque lá a câmera fica muito perto
-export const finura = { value: 1 }, fundo = { value: 0.006 }; // fundo: empurra o contorno para trás, para não vazar em pontinhos no rosto
-export function contorno(espessura = 0.014, cor = '#14121c') {
-  const m = new THREE.MeshBasicMaterial({ color: cor, side: THREE.BackSide });
+/* ---------- material realista ---------- */
+// trama de tecido (R, G) e poros da pele (B, A), repetidos bem miúdos por cima do relevo do modelo
+let miudoT; function miudo() {
+  if (miudoT) return miudoT; const T = 256, D = new Uint8Array(T * T * 4), tec = new Float32Array(T * T), por = new Float32Array(T * T).fill(1); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const u = x / T * 24, v = y / T * 24, i = Math.floor(u), j = Math.floor(v), a = Math.sin((u - i) * Math.PI), b = Math.sin((v - j) * Math.PI); tec[y * T + x] = (i + j) % 2 ? a * (0.55 + 0.45 * b) : b * (0.55 + 0.45 * a); } // fio por cima, fio por baixo
+  for (let n = 0; n < 900; n++) { const cx = r() * T, cy = r() * T, R = 2 + r() * 3.4, f = 0.35 + r() * 0.65; for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const d = Math.hypot(x, y) / R; if (d < 1) { const k = ((Math.floor(cy + y) + T) % T) * T + (Math.floor(cx + x) + T) % T; por[k] = Math.min(por[k], 1 - f * (1 - d * d)); } } }
+  const g = (m, x, y) => m[((y + T) % T) * T + (x + T) % T], b = (v, f) => Math.max(0, Math.min(255, 127.5 + v * f));
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const k = (y * T + x) * 4; D[k] = b(g(tec, x - 1, y) - g(tec, x + 1, y), 190); D[k + 1] = b(g(tec, x, y - 1) - g(tec, x, y + 1), 190); D[k + 2] = b(g(por, x - 1, y) - g(por, x + 1, y), 150); D[k + 3] = b(g(por, x, y - 1) - g(por, x, y + 1), 150); }
+  miudoT = new THREE.DataTexture(D, T, T); miudoT.wrapS = miudoT.wrapT = THREE.RepeatWrapping; miudoT.magFilter = THREE.LinearFilter; miudoT.minFilter = THREE.LinearMipmapLinearFilter; miudoT.generateMipmaps = true; miudoT.anisotropy = 4; miudoT.needsUpdate = true; return miudoT;
+}
+// a luz entra um pouco na pele: a passagem para a sombra fica macia e avermelhada
+const LUZ_PELE = THREE.ShaderChunk.lights_physical_pars_fragment.replace('void RE_Direct_Physical', 'float gPele = 0., gSombra = 1.;\nvoid RE_Direct_Physical').replace(/reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/, `
+  float cru = dot(geometryNormal, directLight.direction); vec3 macio = clamp((vec3(cru) + vec3(.27, .14, .10)) / vec3(1.27, 1.14, 1.10), 0., 1.);
+  reflectedLight.directDiffuse += mix(irradiance, macio * directLight.color, gPele) * mix(1., gSombra, .45) * BRDF_Lambert(material.diffuseColor);`);
+/** material de pele, tecido, cabelo e metal. mapas: { relevo, tipo, detalhe } feitos por ferramentas/detalhe.py; sem eles vale a aspereza dada */
+export function real(p = {}, mapas = null) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, ...p });
+  if (mapas === 'pele') { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', LUZ_PELE.replace('gPele = 0.', 'gPele = 1.')); }; m.customProgramCacheKey = () => 'pele'; }
+  if (!mapas || mapas === 'pele') return m;
+  m.normalMap = mapas.relevo; const u = { tTipo: { value: mapas.tipo }, tMiudo: { value: miudo() }, vezes: { value: mapas.detalhe / 0.045 } }; // um azulejo de trama a cada 4,5 cm
+  m.userData.soltar = [mapas.relevo, mapas.tipo];
   m.onBeforeCompile = (s) => {
-    s.uniforms.finura = finura; s.uniforms.fundo = fundo;
-    s.vertexShader = 'uniform float finura, fundo;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 tras = projectionMatrix * (mvPosition - vec4(0., 0., fundo, 0.)); gl_Position.z = tras.z / tras.w * gl_Position.w;').replace('#include <begin_vertex>',
-      `vec3 transformed = position + normalize(normal) * ${espessura.toFixed(6)} * finura;`);
+    Object.assign(s.uniforms, u);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tTipo, tMiudo; uniform float vezes;')
+      .replace('#include <lights_physical_pars_fragment>', LUZ_PELE)
+      .replace('#include <roughnessmap_fragment>', `vec3 tipo = texture2D(tTipo, vNormalMapUv).rgb, rel = texture2D(normalMap, vNormalMapUv).rgb; float pele = smoothstep(.65, .95, tipo.g), pano = 1. - smoothstep(.05, .35, tipo.g); gPele = pele; gSombra = rel.b; float roughnessFactor = tipo.r;`)
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = tipo.b * .85; pano *= 1. - tipo.b;')
+      .replace('#include <normal_fragment_maps>', `vec4 mi = texture2D(tMiudo, vNormalMapUv * vezes) * 2. - 1.; vec2 nx = rel.rg * 2. - 1. + mi.rg * pano * .30 + mi.ba * pele * .16; nx *= min(1., .95 / max(length(nx), 1e-4)); normal = normalize(tbn * vec3(nx, sqrt(1. - dot(nx, nx))));`)
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= gSombra; reflectedLight.indirectSpecular *= gSombra * gSombra; reflectedLight.directSpecular *= gSombra;`);
   };
-  m.customProgramCacheKey = () => 'contorno' + espessura.toFixed(6);
-  return m;
+  m.customProgramCacheKey = () => 'lutador'; return m;
+}
+/** céu e chão que aparecem refletidos nos lutadores; a força acompanha a luz do ambiente */
+export function reflexo(render) {
+  const c = new THREE.Scene(), g = new THREE.PMREMGenerator(render); c.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec3 d; void main(){ vec3 n=normalize(d); vec3 c=mix(vec3(.72,.80,.92),vec3(.20,.38,.75),smoothstep(0.,.8,n.y)); c=mix(c,vec3(1.),.5*smoothstep(.45,.7,sin(n.x*7.+n.y*9.)*sin(n.z*6.))*smoothstep(.05,.3,n.y));
+      c=mix(vec3(.24,.19,.12),c,smoothstep(-.06,.04,n.y)); c+=vec3(1.,.9,.7)*5.*smoothstep(.93,.985,dot(n,normalize(vec3(.45,.6,.35)))); gl_FragColor=vec4(c,1.); }` })));
+  const t = g.fromScene(c, 0.02).texture; g.dispose(); return t;
 }
 
 /* ---------- poses (graus) ---------- */
@@ -154,7 +173,7 @@ function criarEsqueleto(porte) {
 
 /* ---------- boneco montado por código ---------- */
 function vestir(j, v) {
-  const mat = toon({ vertexColors: true }), borda = contorno(0.013);
+  const mat = real({ vertexColors: true });
   const pecas = {};
   const add = (junta, geo, cor, pos = [0, 0, 0], rot = [0, 0, 0], esc = [1, 1, 1]) => {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -225,7 +244,7 @@ function vestir(j, v) {
   for (const n in pecas) {
     const g = mergeGeometries(pecas[n]);
     const corpo = new THREE.Mesh(g, mat); corpo.castShadow = true;
-    j[n].add(corpo, new THREE.Mesh(g, borda));
+    j[n].add(corpo);
   }
 }
 
@@ -269,17 +288,14 @@ async function carregarGLB(url, giro, clarear = 1, olhos = null) {
   const malhas = [];
   cena.traverse((o) => { if (o.isMesh) malhas.push(o); });
   for (const o of malhas) {
-    const conv = (m) => toon({ map: m.map || null, color: (m.color || new THREE.Color('#fff')).clone().multiplyScalar(clarear), vertexColors: m.vertexColors, transparent: m.name === 'boca', alphaTest: m.name === 'boca' ? 0 : m.alphaTest || (m.transparent && m.map ? 0.4 : 0), side: m.side, emissive: m.emissive || '#000', emissiveMap: m.emissiveMap || null });
-    const transp = [].concat(o.material).some((m) => m.transparent || m.alphaTest);
+    const conv = (m) => { // com os mapas do ferramentas/detalhe.py, material completo; sem eles, só a cor
+      const det = m.userData.detalhe, op = { map: m.map || null, color: (m.color || new THREE.Color('#fff')).clone().multiplyScalar(clarear), vertexColors: m.vertexColors, transparent: m.name === 'boca', alphaTest: m.name === 'boca' ? 0 : m.alphaTest || (m.transparent && m.map ? 0.4 : 0), side: m.side, emissive: m.emissive || '#000', emissiveMap: m.emissiveMap || null };
+      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4; if (m.name === 'boca') return real({ ...op, roughness: 0.5 }, 'pele');
+      return det ? real(op, { relevo: m.normalMap, tipo: m.roughnessMap, detalhe: det }) : real({ ...op, normalMap: m.normalMap || null, normalScale: m.normalScale, roughnessMap: m.roughnessMap || null, metalnessMap: m.metalnessMap || null, metalness: m.metalnessMap ? m.metalness : 0 });
+    };
     o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
     o.castShadow = true; o.frustumCulled = false;
     if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
-    if (transp) continue;
-    const e = o.getWorldScale(V()).x || 1, b = contorno(0.009 / (e * esc));
-    let h;
-    if (o.isSkinnedMesh) { h = new THREE.SkinnedMesh(o.geometry, b); h.bind(o.skeleton, o.bindMatrix); h.bindMode = o.bindMode; } else h = new THREE.Mesh(o.geometry, b);
-    h.frustumCulled = false; h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale);
-    o.parent.add(h);
   }
   // ossos e pose original
   const achados = {}, todos = [];
@@ -329,7 +345,7 @@ export class Corpo {
   }
   async montar() {
     await this.#acessorios();
-    if (this.cfg.capa) this.capa = new Capa(this, this.cfg.capa, toon({ color: this.cfg.capa.cor, side: THREE.DoubleSide }));
+    if (this.cfg.capa) this.capa = new Capa(this, this.cfg.capa, real({ color: this.cfg.capa.cor, side: THREE.DoubleSide, roughness: 0.82 }));
     if (this.cfg.modelo) {
       try {
         this.glb = await carregarGLB(this.cfg.modelo, this.cfg.giro, this.cfg.clarear, this.cfg.olhos);
@@ -416,6 +432,6 @@ export class Corpo {
   mao(lado, alvo) { return this.j['hand' + lado].getWorldPosition(alvo); }
   descartar() {
     this.raiz.removeFromParent();
-    this.raiz.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } } });
+    this.raiz.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.userData.soltar?.forEach((t) => t.dispose()); m.dispose(); } } });
   }
 }

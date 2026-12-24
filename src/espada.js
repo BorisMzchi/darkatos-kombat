@@ -1,6 +1,6 @@
 // Espada, bainha e óculos: peças separadas do modelo, presas aos ossos do lutador.
 import * as THREE from 'three';
-import { toon, contorno } from './modelo.js';
+import { real } from './modelo.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), G = Math.PI / 180;
 export const LAMINA = 0.74, CABO = 0.23;
 
@@ -9,21 +9,21 @@ export function geoLamina(larg = 0.034, esp = 0.009, comp = LAMINA) {
   const s = new THREE.Shape(); s.moveTo(-larg / 2, 0); s.lineTo(-larg / 2, comp - larg * 1.4); s.lineTo(larg / 2, comp); s.lineTo(larg / 2, 0); s.closePath();
   return new THREE.ExtrudeGeometry(s, { depth: esp, bevelEnabled: true, bevelSize: 0.002, bevelThickness: esp * 0.4, bevelSegments: 1 }).translate(0, 0, -esp / 2).rotateX(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, CABO / 2);
 }
-function peca(pai, geo, mat, borda, p = [0, 0, 0], r = [0, 0, 0]) {
-  const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r.map((x) => x * G)); m.castShadow = true; m.frustumCulled = false; if (borda) { const b = new THREE.Mesh(geo, borda); b.frustumCulled = false; m.add(b); } pai.add(m); return m;
+function peca(pai, geo, mat, p = [0, 0, 0], r = [0, 0, 0]) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r.map((x) => x * G)); m.castShadow = true; m.frustumCulled = false; pai.add(m); return m;
 }
 
 export class Espada {
   constructor(corpo, cfg = {}) {
     this.corpo = corpo; this.fora = false; this.fio = 50; this.fioAtual = 50;
-    const preto = toon({ color: '#17161c' }), branco = toon({ color: '#eceaf2' }), aco = toon({ color: '#dfe6f5', emissive: '#4a4a66', emissiveIntensity: 0.5 }), borda = contorno(0.006), cil = (r, h, k = 10) => new THREE.CylinderGeometry(r, r, h, k).rotateX(Math.PI / 2);
+    const preto = real({ color: '#17161c', roughness: 0.6 }), branco = real({ color: '#eceaf2', roughness: 0.32 }), aco = real({ color: '#dfe6f5', emissive: '#000000', roughness: 0.2, metalness: 0.95 }), cil = (r, h, k = 10) => new THREE.CylinderGeometry(r, r, h, k).rotateX(Math.PI / 2);
     this.mat = aco; this.cor = new THREE.Color(cfg.cor || '#7a2bff');
     // espada: cabo preto com friso, lâmina reta
-    this.g = new THREE.Group(); peca(this.g, cil(0.0165, CABO).scale(0.85, 1.15, 1), preto, borda); peca(this.g, cil(0.0195, 0.014).scale(0.85, 1.15, 1), branco, null, [0, 0, CABO / 2]); peca(this.g, cil(0.0185, 0.012).scale(0.85, 1.15, 1), branco, null, [0, 0, -CABO / 2]);
-    this.lam = peca(this.g, geoLamina(), aco, borda);
+    this.g = new THREE.Group(); peca(this.g, cil(0.0165, CABO).scale(0.85, 1.15, 1), preto); peca(this.g, cil(0.0195, 0.014).scale(0.85, 1.15, 1), branco, [0, 0, CABO / 2]); peca(this.g, cil(0.0185, 0.012).scale(0.85, 1.15, 1), branco, [0, 0, -CABO / 2]);
+    this.lam = peca(this.g, geoLamina(), aco);
     // bainha branca com faixa preta, no lado esquerdo do quadril: boca para a frente e ponta para trás e para baixo
-    this.b = new THREE.Group(); const cb = LAMINA + 0.03; peca(this.b, cil(0.024, cb, 12).scale(0.6, 1.05, 1), branco, borda, [0, 0, CABO / 2 + cb / 2]);
-    peca(this.b, cil(0.0252, 0.1, 12).scale(0.62, 1.06, 1), preto, null, [0, 0, CABO / 2 + 0.05]); peca(this.b, cil(0.0252, 0.05, 12).scale(0.62, 1.06, 1), preto, null, [0, 0, CABO / 2 + cb - 0.025]); peca(this.b, cil(0.0252, 0.03, 12).scale(0.62, 1.06, 1), preto, null, [0, 0, CABO / 2 + 0.2]);
+    this.b = new THREE.Group(); const cb = LAMINA + 0.03; peca(this.b, cil(0.024, cb, 12).scale(0.6, 1.05, 1), branco, [0, 0, CABO / 2 + cb / 2]);
+    peca(this.b, cil(0.0252, 0.1, 12).scale(0.62, 1.06, 1), preto, [0, 0, CABO / 2 + 0.05]); peca(this.b, cil(0.0252, 0.05, 12).scale(0.62, 1.06, 1), preto, [0, 0, CABO / 2 + cb - 0.025]); peca(this.b, cil(0.0252, 0.03, 12).scale(0.62, 1.06, 1), preto, [0, 0, CABO / 2 + 0.2]);
     this.b.position.set(0.205, 0.12, 0.2); this.b.rotation.set(24 * G, (180 - 9) * G, 0, 'YXZ');
     corpo.ancora('hips').add(this.b); this.mao = corpo.ancora('handR'); this.b.add(this.g);
   }
@@ -34,7 +34,7 @@ export class Espada {
     const up = V(0, 1, 0).applyQuaternion(this.corpo.j.hips.getWorldQuaternion(new THREE.Quaternion())).y; this.giro = (this.giro ?? 24) + (24 + 62 * Math.min(1, Math.max(0, 0.93 - up)) - (this.giro ?? 24)) * (1 - Math.exp(-dt * 14)); this.b.rotation.x = this.giro * G;
     this.fioAtual += (this.fio - this.fioAtual) * (1 - Math.exp(-dt * 40));
     if (this.fora) { this.g.position.set(0, -0.055, 0.012); this.g.rotation.set(this.fioAtual * G, 0, 0); } else { this.g.position.set(0, 0, 0); this.g.rotation.set(0, 0, 0); }
-    this.energia = (this.energia || 0) + ((this.carga || 0) - (this.energia || 0)) * (1 - Math.exp(-dt * 10)); this.mat.emissive.set('#4a4a66').lerp(this.cor, Math.min(1, this.energia)); this.mat.emissiveIntensity = 0.5 + this.energia * 1.6;
+    this.energia = (this.energia || 0) + ((this.carga || 0) - (this.energia || 0)) * (1 - Math.exp(-dt * 10)); this.mat.emissive.copy(this.cor); this.mat.emissiveIntensity = this.energia * 2;
   }
   ponta(alvo) { return this.g.localToWorld(alvo.set(0, 0, CABO / 2 + LAMINA)); }
   base(alvo) { return this.g.localToWorld(alvo.set(0, 0, CABO / 2 + 0.12)); }
@@ -42,7 +42,7 @@ export class Espada {
 
 /** óculos de armação fina, presos ao osso da cabeça */
 export function oculos(corpo, o = {}) {
-  const g = new THREE.Group(), mat = toon({ color: o.cor || '#17161c' }), lente = new THREE.MeshBasicMaterial({ color: '#dfeaff', transparent: true, opacity: 0.16, depthWrite: false }), y = o.y ?? 0.097, z = o.z ?? 0.112, dx = o.dx ?? 0.0365;
+  const g = new THREE.Group(), mat = real({ color: o.cor || '#17161c', roughness: 0.4 }), lente = new THREE.MeshBasicMaterial({ color: '#dfeaff', transparent: true, opacity: 0.16, depthWrite: false }), y = o.y ?? 0.097, z = o.z ?? 0.112, dx = o.dx ?? 0.0365;
   const aro = (rx, ry, r) => { const s = new THREE.Shape(), x = rx, h = ry; s.moveTo(-x + r, -h); s.lineTo(x - r, -h); s.quadraticCurveTo(x, -h, x, -h + r); s.lineTo(x, h - r); s.quadraticCurveTo(x, h, x - r, h); s.lineTo(-x + r, h); s.quadraticCurveTo(-x, h, -x, h - r); s.lineTo(-x, -h + r); s.quadraticCurveTo(-x, -h, -x + r, -h); return s; };
   const fora = aro(0.0305, 0.0225, 0.014); fora.holes.push(new THREE.Path(aro(0.0268, 0.0188, 0.0115).getPoints(6).reverse()));
   const geoA = new THREE.ExtrudeGeometry(fora, { depth: 0.004, bevelEnabled: false, curveSegments: 6 }), geoL = new THREE.ShapeGeometry(aro(0.027, 0.019, 0.0115), 6);
