@@ -63,11 +63,10 @@ SONS = { # nome: (força, [versões])
   'fogao': (-14, [[('Fire Spell Impact 1', .9, dict(ini=.47, dur=1.5, sai=.8)), ('Fire Spell Impact 2', .9, dict(ini=.7, dur=1.5, sai=.8)), ('cannon_02', .35)]]),
   'asa': (-20, [[(W % a, 1, dict(vel=.2)), ('Wind Spell Impact 2', .6, dict(ini=t, dur=.6, sai=.4)), ('paper_02', .1, dict(vel=.6))] for a, t in ((7, .75), (3, .9))]),
   'trovao': (-13, [[('Lightning Spell Impact %d' % i, 1, dict(ini=t, dur=2.4, sai=1.2)), ('explosionCrunch_00%d' % i, .5, dict(vel=.8)), ('sfx100v2_thunder_01', .55, dict(ini=.95, dur=3, sai=1.6))] for i, t in ((1, .45), (2, .95), (3, .55))]),
-  'menu': (-28, [[('drop_002', 1, dict(vel=1.15)), ('select_002', .7)]]),
 }
 if __name__ == '__main__':
     for f in glob.glob(OUT + '/*.ogg'):
-        if not os.path.basename(f).startswith(('flash_', 'tempestade_', 'olhos_', 'pouso_', 'astro_', 'blast_', 'katana_', 'esp_', 'punho_', 'barreira_', 'voo_', 'decola_', 'escolhe_', 'relampago_', 'sopro_')): os.remove(f)  # áudios mandados pelo Boris (originais em guardados/)
+        if not os.path.basename(f).startswith(('flash_', 'tempestade_', 'olhos_', 'pouso_', 'astro_', 'blast_', 'katana_', 'esp_', 'punho_', 'barreira_', 'voo_', 'decola_', 'escolhe_', 'menu_', 'volta_', 'relampago_', 'sopro_')): os.remove(f)  # áudios mandados pelo Boris (originais em guardados/)
     for n, (alvo, vs) in SONS.items():
         for i, v in enumerate(vs): grava(f'{n}_{i + 1}', corta(soma(v)), alvo)
     g = soma([('gong_02', 1, dict(vel=.5)), ('gong_01', .5, dict(vel=.55)), ('bell_01', .08, dict(vel=.35))]); grava('gongo_1', corta(eco(g, 1.6, .3)), -17)

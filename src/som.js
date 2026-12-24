@@ -76,7 +76,7 @@ export function abafar(seg) { if (!ctx) return; const g = efeitos.gain, t = ctx.
 export function mudo(v) { som.mudo = v; if (ctx) ajustar(); }
 /* ---- efeitos ---- */
 // quantas versões cada som tem: sons/<nome>_1.ogg, _2.ogg... Uma é sorteada a cada vez, sem repetir a última
-const SONS = { punho: 20, punho_forte: 11, chute: 4, vento: 5, defesa: 3, dash: 3, sumir: 3, falhou: 1, pronto: 1, carga: 1, raio: 2, tremor: 3, explosao: 4, sopro: 1, gelo: 3, contra: 3, clique: 1, eletrico: 3, fogo: 3, fogao: 1, fera: 2, asa: 2, trovao: 3, menu: 1, gongo: 1, flash_maos: 1, flash_raio: 1, tempestade_faiscas: 1, tempestade_rugido: 1, tempestade_estalo: 1, tempestade_explosao: 1, olhos_tiro: 3, olhos_abre: 1, olhos_maxabre: 1, pouso: 1, pouso_forte: 1, astro_racha: 1, astro_estouro: 1, blast: 3, blast_rapido: 3, blast_forte: 1, katana: 1, esp_vento: 5, esp_corte: 5, esp_forte: 2, esp_aco: 5, esp_saca: 1, barreira: 2, barreira_forte: 1, decola: 1, decola_forte: 1, escolhe: 1, relampago: 3, relampago_forte: 1 }; // flash_*: Final Flash do Marcão; tempestade_*: especial do Boris; olhos_*: laser do Dedos, do mais fraco ao mais forte e grave: tiro, laser, raio, max
+const SONS = { punho: 20, punho_forte: 11, chute: 4, vento: 5, defesa: 3, dash: 3, sumir: 3, falhou: 1, pronto: 1, carga: 1, raio: 2, tremor: 3, explosao: 4, sopro: 1, gelo: 3, contra: 3, clique: 1, eletrico: 3, fogo: 3, fogao: 1, fera: 2, asa: 2, trovao: 3, menu: 1, volta: 1, gongo: 1, flash_maos: 1, flash_raio: 1, tempestade_faiscas: 1, tempestade_rugido: 1, tempestade_estalo: 1, tempestade_explosao: 1, olhos_tiro: 3, olhos_abre: 1, olhos_maxabre: 1, pouso: 1, pouso_forte: 1, astro_racha: 1, astro_estouro: 1, blast: 3, blast_rapido: 3, blast_forte: 1, katana: 1, esp_vento: 5, esp_corte: 5, esp_forte: 2, esp_aco: 5, esp_saca: 1, barreira: 2, barreira_forte: 1, decola: 1, decola_forte: 1, escolhe: 1, relampago: 3, relampago_forte: 1 }; // flash_*: Final Flash do Marcão; tempestade_*: especial do Boris; olhos_*: laser do Dedos, do mais fraco ao mais forte e grave: tiro, laser, raio, max
 // sons contínuos: tocam enquanto tocar() for chamado de novo dentro desse tempo (s)
 const LACOS = { voo: 0.16, ki: 0.42, olhos_laser: 0.24, olhos_raio: 0.24, olhos_max: 0.32 };
 const arq = {}, vivo = {}, ultimo = {}, quando = {};
@@ -90,7 +90,7 @@ export function tocar(n) {
     if (!l || t > l.fim + 0.1) { l = vivo[n] = fonte(b, 0, 1, true); l.s.start(t, Math.random() * b.duration); l.g.gain.setValueAtTime(0.0001, t); }
     const g = l.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(1, t, 0.03); g.setTargetAtTime(0, fim, 0.05); l.s.stop(fim + 0.35); l.fim = fim; return;
   }
-  if (!SONS[n] || t - (quando[n] ?? -9) < 0.04) return; quando[n] = t; // dois iguais no mesmo instante só somam volume
+  if (!SONS[n] || t - (quando[n] ?? -9) < 0.04) return; if (n === 'menu' && t - Math.max(quando.volta ?? -9, quando.escolhe ?? -9) < 0.1) return; quando[n] = t; // dois iguais no mesmo instante só somam volume
   let i = Math.floor(Math.random() * SONS[n]); if (SONS[n] > 1 && i === ultimo[n]) i = (i + 1) % SONS[n]; ultimo[n] = i;
-  const b = arq[`${n}_${i + 1}`]; if (b?.duration) fonte(b, 1, n === 'menu' || n === 'escolhe' || n === 'gongo' || /^(flash|tempestade|astro)_/.test(n) ? 1 : 0.95 + Math.random() * 0.1).s.start(t);
+  const b = arq[`${n}_${i + 1}`]; if (b?.duration) fonte(b, 1, n === 'menu' || n === 'escolhe' || n === 'volta' || n === 'gongo' || /^(flash|tempestade|astro)_/.test(n) ? 1 : 0.95 + Math.random() * 0.1).s.start(t);
 }

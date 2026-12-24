@@ -157,13 +157,13 @@ function acaoMenu(m) {
     else if ((m === 'esq' || m === 'dir') && b.dataset.o) { tocar('menu'); trocarPartida(b, m === 'dir' ? 1 : -1); }
     else if (m === 'menu') $('#irLuta').click(); else if (m === 'ok') b.click(); else if (m === 'ajuda') $('#verControles').click();
     else if (m === 'nivel-' || m === 'nivel+') mudarNivel(m === 'nivel+' ? 1 : -1);
-    else if (m === 'volta') { etapa = 1; cur = escolha.p[1]; pintarMenu(); $('#grade').children[cur].focus(); tocar('menu'); }
+    else if (m === 'volta') { etapa = 1; cur = escolha.p[1]; tocar('volta'); pintarMenu(); $('#grade').children[cur].focus(); }
     return;
   }
   if (etapa < 0) { const i = INICIO.indexOf(document.activeElement); if (m === 'cima' || m === 'baixo') INICIO[(i + (m === 'cima' ? (i < 0 ? 0 : -1) : 1) + INICIO.length) % INICIO.length].focus(); else if (m === 'ok' || m === 'menu') INICIO[Math.max(0, i)].click(); else if (m === 'ajuda') $('#verControles').click(); return; }
   if (m === 'nivel-' || m === 'nivel+') return mudarNivel(m === 'nivel+' ? 1 : -1);
   if (m === 'ajuda') return $('#verControles').click();
-  if (m === 'volta') { if (etapa === 1) { etapa = 0; cur = escolha.p[0]; tocar('menu'); $('#grade').children[cur].focus(); pintarMenu(); } else { tocar('menu'); irEtapa(-1); } return; }
+  if (m === 'volta') { if (etapa === 1) { etapa = 0; cur = escolha.p[0]; tocar('volta'); $('#grade').children[cur].focus(); pintarMenu(); } else { tocar('volta'); irEtapa(-1); } return; }
   if (m === 'ok' || m === 'menu') return confirmar();
   const n = elenco.length + 1, linhas = Math.ceil(n / COLUNAS); let c = cur % COLUNAS, r = Math.floor(cur / COLUNAS), i;
   do { if (m === 'esq') c = (c + COLUNAS - 1) % COLUNAS; else if (m === 'dir') c = (c + 1) % COLUNAS; else r = (r + (m === 'baixo' ? 1 : linhas - 1)) % linhas; i = r * COLUNAS + c; } while (i >= n);
