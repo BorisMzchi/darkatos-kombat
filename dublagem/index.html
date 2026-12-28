@@ -63,9 +63,9 @@ li .x{background:none;color:#c3bedb}li .x:hover:not(:disabled){background:#2b274
 const $ = (i) => document.getElementById(i), mem = { get(k) { try { return localStorage['dub_' + k]; } catch { return undefined; } }, set(k, v) { try { localStorage['dub_' + k] = v; } catch { /* sem armazenamento */ } } };
 const MAXB = 186000, TAXAS = [32000, 24000, 22050, 16000], MAXS = 8;
 const DUPLA = { prontos: ['dedos_parado', 'boris_parado'], lutem: ['marcao_golpe', 'raff_golpe'], ko: ['raff_forte', 'mario_caido'], perfeito: ['mario_parado', 'dedos_caido'], empate: ['boris_caido', 'marcao_caido'], tempo: ['dedos_defesa', 'raff_defesa'], round_um: ['marcao_defesa', 'boris_defesa'], round_dois: ['raff_parado', 'mario_parado'], round_tres: ['dedos_golpe', 'marcao_forte'], round_quatro: ['mario_golpe', 'boris_forte'], round_final: ['raff_poder', 'dedos_poder'], ...Object.fromEntries(['dedos', 'marcao', 'boris', 'raff', 'mario'].flatMap((q) => [[q, [q + '_parado']], ['vence_' + q, [q + '_forte']], ['ult_' + q, [q + '_poder']]])), ultimate: ['boris_poder', 'mario_tiro'], ult_sem_escolha: ['dedos_tiro'], ult_olhar_negro: ['boris_tiro'], ult_tengai: ['boris_poder'] };
-const CORTE = 1798200000000; // o que foi gravado antes do roteiro novo conta como antiga: dá para ouvir, mas é para refazer
+const CORTE = 1798496000000; // o que foi gravado antes do roteiro novo conta como antiga: dá para ouvir, mas é para refazer
 let p = ROTEIRO[0], n = 0, feitas = {}, clipe = null, db = null, baixa = null, pode = null, ctx = null, grava = null, tocando = null, ocupado = false, conectado = false;
-const nova = (x) => (feitas[x.arquivo]?.v >= CORTE ? feitas[x.arquivo] : null), f = () => p.falas[n], diz = (t) => { $('recado').textContent = t; }, seg = (s) => s.toFixed(1).replace('.', ',') + ' s';
+const nova = (x) => (feitas[x.arquivo]?.v >= CORTE || VALEM.has(x.arquivo) ? feitas[x.arquivo] ?? null : null), f = () => p.falas[n], diz = (t) => { $('recado').textContent = t; }, seg = (s) => s.toFixed(1).replace('.', ',') + ' s';
 const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); return ctx; };
 
 /* ---------- desenho ---------- */
