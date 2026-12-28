@@ -52,7 +52,7 @@ const ROTEIRO = (() => {
         ['provocacao', 'Com o rival caído', 'Tranquilo, provocando', ['Levanta. Ainda tem osso inteiro aí.', 'Rasteja. Combina com você.', 'Quer que eu acabe com a dor?', 'Já dá para sentir o cheiro de morte.']],
         ['vitoria', 'Ganhando a luta', 'Calmo, já de costas', ['Alguém recolhe o que sobrou.', 'Eu avisei que ia doer.', 'Mais um nome para a lápide.']] ],
     }).concat(rivais('dedos', {
-      marcao: { entrada: ['Última chance, Marcão. Depois, eu mostro os seus dentes para você.', 'Calmo, sem piscar', 'dedos_entrada'], provocacao: ['Ri agora, Marcão. Com a boca cheia de sangue.', 'Tranquilo e cruel'], vitoria: ['A capa era de pano de chão? Então limpa o seu sangue nela.', 'Calmo, olhando de cima'] },
+      marcao: { entrada: ['Última chance, Marcão. Depois, eu mostro os seus dentes para você.', 'Calmo, sem piscar', 'dedos_entrada'], provocacao: ['Ri agora, Marcão. Com a boca cheia de sangue.', 'Tranquilo e cruel'], vitoria: ['Era com esta capa que você ia me enforcar? Limpa o seu sangue nela.', 'Calmo, olhando de cima'] },
       boris: { entrada: ['Pode cortar, Boris. Eu quero ver a sua cara quando a lâmina quebrar.', 'Tranquilo e irônico'], provocacao: ['Usa a espada como muleta.', 'Educado demais, cruel'], vitoria: ['Enterrem com a espada. Não serviu para mais nada.', 'Calmo, sem se gabar'] },
       raff: { entrada: ['Bicho raivoso, Raff, a gente sacrifica.', 'Calmo, com pena de verdade'], provocacao: ['Quieto. Vai passar logo.', 'Baixo, como quem acalma um animal'], vitoria: ['Descansa, monstro. Ninguém vai sentir falta.', 'Calmo'] },
       mario: { entrada: ['Eu já entrei no sol, Mario. O seu fogo me dá sono.', 'Frio, sem levantar a voz'], provocacao: ['Cadê o seu inferno? Só vejo um homem morrendo.', 'Irônico'], vitoria: ['Apagou. Como uma vela num velório.', 'Baixo, solene'] },
@@ -178,7 +178,7 @@ const ROTEIRO = (() => {
       marcao: { entrada: ['EU VOU RASGAR ESSA BOCA ATÉ A NUCA, MARCÃO!', 'Grito'], provocacao: ['RI SEM MANDÍBULA! RI!', 'Grito'], vitoria: ['ACABOU A RISADA! SOBROU O CRÂNIO!', 'Grito'] },
       boris: { entrada: ['Traz a espada... EU TE EMPALO NELA!', 'Começa baixo, termina gritando'], provocacao: ['CADÊ A SUA MÃO, ESPADACHIM?!', 'Grito, deboche'], vitoria: ['QUEBREI A ESPADA! E A COLUNA!', 'Grito'] },
       mario: { entrada: ['Fogo? EU APAGO PISANDO NO SEU PEITO!', 'Começa com desprezo, termina gritando'], provocacao: ['GRITA MAIS! O FOGO NÃO TE OUVE!', 'Grito, deboche'], vitoria: ['VIROU CARVÃO E SANGUE!', 'Grito'] },
-      raff: { entrada: ['SÓ UM MONSTRO SAI DAQUI! E ELE VAI ESTAR DE BARRIGA CHEIA!', 'Grito'], provocacao: ['EU VOU ME MATAR DE NOVO!', 'Grito'], vitoria: ['SÓ EXISTE UM MONSTRO!', 'Grito'] },
+      raff: { entrada: ['SÓ UM MONSTRO SAI DAQUI! E ELE VAI ESTAR DE BARRIGA CHEIA!', 'Grito'], provocacao: ['CÓPIA SANGRA IGUAL?! VAMOS VER!', 'Grito'], vitoria: ['SÓ EXISTE UM MONSTRO!', 'Grito'] },
       darkatos: { entrada: ['Sombra tem sangue? EU VOU DESCOBRIR!', 'Baixo e curioso, depois grito', 'raff_entrada'] } })) },
 
     { id: 'mario', nome: 'Mario Boros', jeito: 'Um fanático do fogo. Fala como pregador: bonito, sereno e sorrindo, e o que ele diz é horrível. Acredita que queimar você é um favor.', falas: monta('mario', {
