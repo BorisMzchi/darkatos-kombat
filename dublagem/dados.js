@@ -4,10 +4,9 @@
 const ROTEIRO = (() => {
   const VARIAS = new Set('ataque forte dano dano_forte provocacao vitoria tiro defesa esquiva dano_raio gelo choque transforma furia palma volta furacao pavao elefante portao6 portao8 chidori negras puxao'.split(' '));
   const CURTO = 'Curto, menos de 1 segundo', NOMES = { dedos: 'o Dedos', marcao: 'o Marcão', boris: 'o Boris', raff: 'o Raff', mario: 'o Mario' };
-  // pose: qual foto mostrar quando o evento não tem a sua
-  const POSE = { tiro: 'raio_fogo', defesa: 'contra', esquiva: 'contra', dano_raio: 'dano_forte', gelo: 'dano', choque: 'raio_fogo', transforma: 'ki', palma: 'forte', volta: 'forte', chidori: 'raio_carga', negras: 'raio_carga', puxao: 'habilidade', angustia: 'especial_grito' };
-  const COM_FOTO = new Set(['dedos', 'boris']), PARADO = new Set('entrada provocacao vitoria defesa esquiva contra derrota vida_baixa'.split(' '));
-  const pose = (id, ev) => COM_FOTO.has(id) ? POSE[ev] || ev : PARADO.has(ev) ? 'parado' : 'poder';
+  // pose: qual das oito fotos de cada lutador (poses/<id>_<pose>.webp, tiradas do jogo com -DKRecorte) mostrar em cada momento
+  const POSE = Object.fromEntries(Object.entries({ parado: 'entrada provocacao vitoria esquiva habilidade_acerto', golpe: 'ataque contra especial_acerto', forte: 'forte vinganca volta furacao pavao elefante habilidade', poder: 'ki transforma furia portao6 portao8 especial_inicio especial_grito angustia chidori', tiro: 'tiro rajadas raio_carga raio_fogo palma choque negras puxao', defesa: 'defesa', dano: 'dano dano_raio gelo vida_baixa', caido: 'dano_forte derrota' }).flatMap(([foto, L]) => L.split(' ').map((ev) => [ev, foto])));
+  const pose = (id, ev) => POSE[ev] || 'parado';
   const monta = (id, grupos) => Object.entries(grupos).flatMap(([grupo, L]) => L.flatMap(([evento, quando, como, textos]) => textos.map((t, i) => {
     const n = VARIAS.has(evento) ? i + 1 : i, [texto, jeito] = [].concat(t);
     return { grupo, evento, pose: pose(id, evento), arquivo: `${id}_${evento}${n ? '_' + n : ''}`, quando, texto, como: jeito || como };

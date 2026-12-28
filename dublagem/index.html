@@ -23,7 +23,7 @@ nav button:hover:not(:disabled){background:#3b3658}nav small{font:600 16px 'Barl
 nav button[aria-pressed=true]{background:var(--cor);color:var(--fg)}
 #palco{background:var(--cor);color:var(--fg);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 3vw;align-items:center;max-height:none}
 #figura{align-self:end;display:flex;justify-content:center;height:clamp(340px,62vh,560px)}
-#figura img{height:100%;max-width:100%;object-fit:contain;object-position:bottom}#figura.dupla img{width:50%}#figura img.foto{border:3px solid var(--ink);border-bottom:0;object-fit:cover}
+#figura img{height:100%;max-width:100%;object-fit:contain;object-position:bottom}#figura.dupla img{width:50%}
 #fala{padding-block:24px;display:grid;gap:14px;max-width:680px}
 #quando{font-weight:700;font-size:20px}#texto{font-size:clamp(28px,4.4vw,50px);line-height:1.1;margin:0;overflow-wrap:break-word}#como{font-size:20px}
 #onda{width:100%;height:76px;display:block;background:var(--ink)}
@@ -62,7 +62,7 @@ li .x{background:none;color:#c3bedb}li .x:hover:not(:disabled){background:#2b274
 {
 const $ = (i) => document.getElementById(i), mem = { get(k) { try { return localStorage['dub_' + k]; } catch { return undefined; } }, set(k, v) { try { localStorage['dub_' + k] = v; } catch { /* sem armazenamento */ } } };
 const MAXB = 186000, TAXAS = [32000, 24000, 22050, 16000], MAXS = 8;
-const DUPLA = { prontos: ['dedos_entrada', 'boris_entrada'], lutem: ['dedos_ataque', 'boris_ataque'], ko: ['dedos_forte', 'boris_derrota'], perfeito: ['dedos_vitoria', 'boris_vitoria'], dedos: ['dedos_entrada'], marcao: ['marcao_parado'], vence_dedos: ['dedos_vitoria'], vence_marcao: ['marcao_parado'], boris: ['boris_entrada'], vence_boris: ['boris_vitoria'], raff: ['raff_parado'], vence_raff: ['raff_poder'], mario: ['mario_parado'], vence_mario: ['mario_parado'], ultimate: ['dedos_especial_grito', 'boris_especial_grito'], ult_dedos: ['dedos_especial_acerto'], ult_sem_escolha: ['dedos_especial_inicio'], ult_marcao: ['marcao_poder'], ult_olhar_negro: ['boris_especial_inicio'], ult_tengai: ['boris_especial_grito'], ult_raff: ['raff_poder'], ult_mario: ['mario_poder'] };
+const DUPLA = { prontos: ['dedos_parado', 'boris_parado'], lutem: ['marcao_golpe', 'raff_golpe'], ko: ['raff_forte', 'mario_caido'], perfeito: ['mario_parado', 'dedos_caido'], empate: ['boris_caido', 'marcao_caido'], tempo: ['dedos_defesa', 'raff_defesa'], round_um: ['marcao_defesa', 'boris_defesa'], round_dois: ['raff_parado', 'mario_parado'], round_tres: ['dedos_golpe', 'marcao_forte'], round_quatro: ['mario_golpe', 'boris_forte'], round_final: ['raff_poder', 'dedos_poder'], ...Object.fromEntries(['dedos', 'marcao', 'boris', 'raff', 'mario'].flatMap((q) => [[q, [q + '_parado']], ['vence_' + q, [q + '_forte']], ['ult_' + q, [q + '_poder']]])), ultimate: ['boris_poder', 'mario_tiro'], ult_sem_escolha: ['dedos_tiro'], ult_olhar_negro: ['boris_tiro'], ult_tengai: ['boris_poder'] };
 const CORTE = 1798200000000; // o que foi gravado antes do roteiro novo conta como antiga: dá para ouvir, mas é para refazer
 let p = ROTEIRO[0], n = 0, feitas = {}, clipe = null, db = null, baixa = null, pode = null, ctx = null, grava = null, tocando = null, ocupado = false, conectado = false;
 const nova = (x) => (feitas[x.arquivo]?.v >= CORTE ? feitas[x.arquivo] : null), f = () => p.falas[n], diz = (t) => { $('recado').textContent = t; }, seg = (s) => s.toFixed(1).replace('.', ',') + ' s';
@@ -95,7 +95,7 @@ function botoes() {
 function palco() {
   document.body.dataset.p = p.id; $('quando').textContent = `${f().grupo}: ${f().quando.charAt(0).toLowerCase() + f().quando.slice(1)} (fala ${n + 1} de ${p.falas.length})`; $('texto').textContent = f().texto; $('como').textContent = 'Como falar: ' + f().como.charAt(0).toLowerCase() + f().como.slice(1) + '.';
   const poses = p.id === 'narrador' ? DUPLA[f().evento] || [] : [p.id + '_' + (f().pose || f().evento)]; $('figura').className = poses.length > 1 ? 'dupla' : '';
-  $('figura').replaceChildren(...poses.map((x) => el('img', { src: `poses/${x}.webp`, alt: '', className: /_(parado|poder)$/.test(x) ? 'foto' : '', onerror() { this.remove(); } }))); onda(clipe?.pcm); botoes();
+  $('figura').replaceChildren(...poses.map((x) => el('img', { src: `poses/${x}.webp`, alt: '', onerror() { this.remove(); } }))); onda(clipe?.pcm); botoes();
 }
 function tudo() { abas(); palco(); lista(); }
 function onda(pcm, nivel) {
