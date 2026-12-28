@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dublagem Darkatos Kombat</title>
-<meta name="claude:search" content="Estúdio de dublagem de um jogo de luta. Mostra uma fala por vez, com o personagem na pose do momento, e grava pelo microfone ou recebe um áudio enviado. Corta o silêncio, guarda cada gravação com o nome de arquivo certo e baixa todas num zip. Visual de jogo de luta, com cores chapadas e letras grandes. Gravador de vozes, voice acting booth.">
+<meta name="claude:search" content="Estúdio de dublagem de um jogo de luta. Traz o roteiro completo de cinco lutadores e do narrador, separado por momento: golpes, poderes, dano, defesa, Ultimate e fim da luta, com variações de cada fala. Mostra uma fala por vez, com o personagem na pose do momento, e grava pelo microfone ou recebe um áudio enviado. Corta o silêncio, marca as gravações antigas para refazer, guarda cada uma com o nome de arquivo certo e baixa as novas num zip. Visual de jogo de luta, com cores chapadas e letras grandes. Gravador de vozes, voice acting booth.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Dela+Gothic+One&display=swap">
 <style>
 :root{color-scheme:light;--ink:#17142b;--sol:#ffd21f;--cor:#6cc6f5;--fg:#17142b}
-[data-p=marcao]{--cor:#cf1820;--fg:#fff}[data-p=boris]{--cor:#7a2bff;--fg:#fff}[data-p=narrador]{--cor:#ffd21f;--fg:#17142b}
+[data-p=marcao]{--cor:#1e90ff}[data-p=raff]{--cor:#46e03c}[data-p=mario]{--cor:#ff8a1e}[data-p=boris]{--cor:#7a2bff;--fg:#fff}[data-p=narrador]{--cor:#ffd21f;--fg:#17142b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--ink);color:#fff;font:500 18px/1.4 'Barlow Condensed','Arial Narrow',sans-serif;overflow-x:clip}
 h1,h2,button,.botao,#texto{font-family:'Dela Gothic One',Impact,sans-serif;font-weight:400}
@@ -17,13 +17,13 @@ input[type=text]{font:inherit;font-size:18px;min-height:44px;width:170px;padding
 button,.botao{border:3px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;line-height:1.15;min-height:48px;padding:8px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 button:hover:not(:disabled),.botao:hover{background:#ffeb95}button:disabled{opacity:.45;cursor:default}
 :focus-visible,.botao:focus-within{outline:4px solid #1597e5;outline-offset:2px}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 nav button{border:0;background:#2b2740;color:#fff;flex-direction:column;gap:2px;min-height:62px;padding:8px 6px}
 nav button:hover:not(:disabled){background:#3b3658}nav small{font:600 16px 'Barlow Condensed',sans-serif}
 nav button[aria-pressed=true]{background:var(--cor);color:var(--fg)}
 #palco{background:var(--cor);color:var(--fg);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 3vw;align-items:center;max-height:none}
 #figura{align-self:end;display:flex;justify-content:center;height:clamp(340px,62vh,560px)}
-#figura img{height:100%;max-width:100%;object-fit:contain;object-position:bottom}#figura.dupla img{width:50%}
+#figura img{height:100%;max-width:100%;object-fit:contain;object-position:bottom}#figura.dupla img{width:50%}#figura img.foto{border:3px solid var(--ink);border-bottom:0;object-fit:cover}
 #fala{padding-block:24px;display:grid;gap:14px;max-width:680px}
 #quando{font-weight:700;font-size:20px}#texto{font-size:clamp(28px,4.4vw,50px);line-height:1.1;margin:0;overflow-wrap:break-word}#como{font-size:20px}
 #onda{width:100%;height:76px;display:block;background:var(--ink)}
@@ -35,14 +35,16 @@ nav button[aria-pressed=true]{background:var(--cor);color:var(--fg)}
 .botao input{position:absolute;opacity:0;width:1px;height:1px}
 main{padding-block:32px 48px;display:grid;gap:36px;max-width:1320px;margin:auto}
 #jeito{font-size:20px}
-ul{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:2px 28px}
+h3{font:700 20px/1.2 'Barlow Condensed',sans-serif;color:var(--sol);margin:26px 0 0}h3 small{font-size:16px;font-weight:600;color:#c3bedb;margin-left:8px}
+ul{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:2px 28px}
 li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid #4b4569;padding:4px 0}
 li button{border:0;font:600 16px 'Barlow Condensed',sans-serif;min-height:44px;padding:4px 12px}
 li .ir{background:none;color:#fff;justify-content:flex-start;text-align:left;font-size:18px;gap:10px;padding-left:4px}li .ir:hover:not(:disabled){background:#2b2740}
-li .ir::before{content:'';flex:none;width:14px;height:14px;border:2px solid #8f89ad;border-radius:50%}li.ok .ir::before{background:var(--sol);border-color:var(--sol)}
+li .ir::before{content:'';flex:none;width:14px;height:14px;border:2px solid #8f89ad;border-radius:50%}li.ok .ir::before{background:var(--sol);border-color:var(--sol)}li.velha .ir::before{border-color:var(--sol)}
 li .ir span{display:block}li .ir small{display:block;font-size:15px;color:#c3bedb}li[aria-current=true]{background:#2b2740}
 li .x{background:none;color:#c3bedb}li .x:hover:not(:disabled){background:#2b2740;color:#fff}
 #fim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px;border-top:3px solid var(--sol);padding-top:26px}#fim p+p,#fim button{margin-top:12px}
+@media(max-width:820px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){#palco{grid-template-columns:minmax(0,1fr)}#figura{height:210px;order:0;padding-top:10px}#fala{padding-block:14px 22px}.linha>*{flex:1 1 auto}nav button{font-size:14px}}
 </style></head><body data-p="dedos">
 <header><h1>Dublagem Darkatos Kombat</h1><label for="nome">Quem está gravando?<input type="text" id="nome" maxlength="30" placeholder="Seu apelido" autocomplete="nickname"></label></header>
@@ -52,46 +54,48 @@ li .x{background:none;color:#c3bedb}li .x:hover:not(:disabled){background:#2b274
 <div class="linha"><button id="gravar">Gravar</button><button id="ouvir" hidden>Ouvir</button><button id="salvar" hidden>Salvar</button></div>
 <p id="recado" role="status"></p>
 <div class="linha"><button id="volta">Anterior</button><button id="pula">Próxima</button><label class="botao" for="arquivo">Enviar um áudio pronto<input type="file" id="arquivo" accept="audio/*,video/mp4,.m4a,.opus,.ogg,.oga,.mp3,.wav,.aac"></label></div></div></section>
-<main><section><h2 id="titulo"></h2><p id="jeito"></p><ul id="lista"></ul></section>
-<section id="fim"><div><h2>Como gravar bem</h2><p>Esta lista só tem as falas que ainda faltam no jogo. As que vocês já gravaram estão guardadas e prontas.</p><p>Fique num lugar silencioso, com o celular ou microfone a um palmo da boca. Nos gritos, afaste um pouco.</p><p>Pode mudar as palavras, desde que caiba no momento da fala. O silêncio do começo e do fim é cortado sozinho.</p><p>Quem tem acesso a esta página consegue ouvir as gravações salvas.</p></div>
-<div><h2>Levar para o jogo</h2><p>Baixe o zip e extraia dentro da pasta <b>luta-amigos</b>. Os áudios já vão para as pastas certas. Depois, aperte F5 no jogo.</p><button id="baixar" disabled>Baixar todas as gravações</button><p id="recadoZip" role="status"></p></div></section></main>
+<main><section><h2 id="titulo"></h2><p id="jeito"></p><div id="lista"></div></section>
+<section id="fim"><div><h2>Como gravar bem</h2><p>O roteiro foi refeito: tem falas novas e várias versões de cada uma. O jogo sorteia entre as que existirem, então não precisa gravar tudo de uma vez.</p><p>As gravações antigas continuam aqui para ouvir. Cada uma só some quando você salvar a nova no lugar dela.</p><p>Fique num lugar silencioso, com o celular ou microfone a um palmo da boca. Nos gritos, afaste um pouco.</p><p>Pode mudar as palavras, desde que caiba no momento da fala. O silêncio do começo e do fim é cortado sozinho.</p><p>Quem tem acesso a esta página consegue ouvir as gravações salvas.</p></div>
+<div><h2>Levar para o jogo</h2><p>O zip traz só as gravações novas. Extraia dentro da pasta <b>darkatos-kombat-unreal</b>: os áudios vão para Fonte/Vozes. Depois é preciso importar os sons no projeto. Se a fala já existia, apague a antiga de Content/Sons antes, senão o jogo continua com a voz velha.</p><button id="baixar" disabled>Baixar as gravações novas</button><p id="recadoZip" role="status"></p></div></section></main>
 <script src="dados.js"></script>
 <script>
 {
 const $ = (i) => document.getElementById(i), mem = { get(k) { try { return localStorage['dub_' + k]; } catch { return undefined; } }, set(k, v) { try { localStorage['dub_' + k] = v; } catch { /* sem armazenamento */ } } };
 const MAXB = 186000, TAXAS = [32000, 24000, 22050, 16000], MAXS = 8;
-const DUPLA = { prontos: ['dedos_entrada', 'marcao_entrada'], lutem: ['dedos_ataque', 'marcao_ataque'], ko: ['dedos_forte', 'marcao_derrota'], perfeito: ['dedos_vitoria', 'marcao_vitoria'], dedos: ['dedos_entrada'], marcao: ['marcao_entrada'], vence_dedos: ['dedos_vitoria'], vence_marcao: ['marcao_vitoria'], boris: ['boris_entrada'], vence_boris: ['boris_vitoria'] };
+const DUPLA = { prontos: ['dedos_entrada', 'boris_entrada'], lutem: ['dedos_ataque', 'boris_ataque'], ko: ['dedos_forte', 'boris_derrota'], perfeito: ['dedos_vitoria', 'boris_vitoria'], dedos: ['dedos_entrada'], marcao: ['marcao_parado'], vence_dedos: ['dedos_vitoria'], vence_marcao: ['marcao_parado'], boris: ['boris_entrada'], vence_boris: ['boris_vitoria'], raff: ['raff_parado'], vence_raff: ['raff_poder'], mario: ['mario_parado'], vence_mario: ['mario_parado'], ultimate: ['dedos_especial_grito', 'boris_especial_grito'], ult_dedos: ['dedos_especial_acerto'], ult_sem_escolha: ['dedos_especial_inicio'], ult_marcao: ['marcao_poder'], ult_olhar_negro: ['boris_especial_inicio'], ult_tengai: ['boris_especial_grito'], ult_raff: ['raff_poder'], ult_mario: ['mario_poder'] };
+const CORTE = 1798200000000; // o que foi gravado antes do roteiro novo conta como antiga: dá para ouvir, mas é para refazer
 let p = ROTEIRO[0], n = 0, feitas = {}, clipe = null, db = null, baixa = null, pode = null, ctx = null, grava = null, tocando = null, ocupado = false, conectado = false;
-const f = () => p.falas[n], diz = (t) => { $('recado').textContent = t; }, seg = (s) => s.toFixed(1).replace('.', ',') + ' s';
+const nova = (x) => (feitas[x.arquivo]?.v >= CORTE ? feitas[x.arquivo] : null), f = () => p.falas[n], diz = (t) => { $('recado').textContent = t; }, seg = (s) => s.toFixed(1).replace('.', ',') + ' s';
 const audio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume(); return ctx; };
 
 /* ---------- desenho ---------- */
 function el(tag, props = {}, ...filhos) { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; }
 function abas() {
-  $('abas').replaceChildren(...ROTEIRO.map((r) => { const b = el('button', { id: 'aba-' + r.id, onclick: () => trocar(r.id) }, r.nome, el('small', { textContent: `${r.falas.filter((x) => feitas[x.arquivo]).length} de ${r.falas.length} gravadas` })); b.setAttribute('aria-pressed', r === p); return b; }));
+  $('abas').replaceChildren(...ROTEIRO.map((r) => { const b = el('button', { id: 'aba-' + r.id, onclick: () => trocar(r.id) }, r.nome, el('small', { textContent: `${r.falas.filter(nova).length} de ${r.falas.length}` })); b.setAttribute('aria-pressed', r === p); return b; }));
 }
 function lista() {
-  $('titulo').textContent = 'Falas novas: ' + p.nome; $('jeito').textContent = p.jeito;
+  $('titulo').textContent = 'Falas: ' + p.nome; $('jeito').textContent = p.jeito;
   const foco = document.activeElement?.id;
-  $('lista').replaceChildren(...p.falas.map((x, i) => {
-    const m = feitas[x.arquivo], li = el('li', { className: m ? 'ok' : '' }), ir = el('button', { id: 'ir-' + x.arquivo, className: 'ir', onclick: () => { if (ir_(i)) $('palco').scrollIntoView({ block: 'start' }); } }, el('span', {}, x.texto, el('small', { textContent: x.quando + (m ? ` (gravada por ${String(m.quem || 'alguém').slice(0, 30)})` : '') })));
+  const itens = p.falas.map((x, i) => {
+    const m = feitas[x.arquivo], ok = !!nova(x), li = el('li', { className: ok ? 'ok' : m ? 'velha' : '' }), ir = el('button', { id: 'ir-' + x.arquivo, className: 'ir', onclick: () => { if (ir_(i)) $('palco').scrollIntoView({ block: 'start' }); } }, el('span', {}, x.texto, el('small', { textContent: x.quando + (m ? ` (${ok ? 'gravada' : 'antiga, para refazer,'} por ${String(m.quem || 'alguém').slice(0, 30)})` : '') })));
     li.append(ir); if (i === n) li.setAttribute('aria-current', 'true');
-    if (m) { const o = el('button', { id: 'ou-' + x.arquivo, textContent: 'Ouvir', onclick: () => ouvirSalva(x) }), d = el('button', { id: 'ap-' + x.arquivo, className: 'x', textContent: 'Apagar', onclick: () => apagar(x, d) }); o.setAttribute('aria-label', 'Ouvir: ' + x.texto); d.setAttribute('aria-label', 'Apagar: ' + x.texto); li.append(o); if (pode !== false) li.append(d); }
+    if (m) { const o = el('button', { id: 'ou-' + x.arquivo, textContent: ok ? 'Ouvir' : 'Ouvir antiga', onclick: () => ouvirSalva(x) }), d = el('button', { id: 'ap-' + x.arquivo, className: 'x', textContent: 'Apagar', onclick: () => apagar(x, d) }); o.setAttribute('aria-label', 'Ouvir: ' + x.texto); d.setAttribute('aria-label', 'Apagar: ' + x.texto); li.append(o); if (ok && pode !== false) li.append(d); }
     return li;
-  }));
+  });
+  $('lista').replaceChildren(...[...new Set(p.falas.map((x) => x.grupo))].flatMap((g) => { const q = p.falas.filter((x) => x.grupo === g); return [el('h3', {}, g, el('small', { textContent: `${q.filter(nova).length} de ${q.length}` })), el('ul', {}, ...itens.filter((_, i) => p.falas[i].grupo === g))]; }));
   if (foco && !document.activeElement?.id) $(foco)?.focus({ preventScroll: true });
 }
 function botoes() {
-  const g = !!grava, m = feitas[f().arquivo];
-  document.body.classList.toggle('gravando', g); $('gravar').textContent = g ? 'Parar' : clipe || m ? 'Gravar de novo' : 'Gravar';
-  $('ouvir').hidden = g || !(clipe || m); $('salvar').hidden = g || !clipe; $('salvar').textContent = m ? 'Substituir a gravação salva' : 'Salvar e ir para a próxima';
+  const g = !!grava, m = feitas[f().arquivo], ok = nova(f());
+  document.body.classList.toggle('gravando', g); $('gravar').textContent = g ? 'Parar' : clipe || ok ? 'Gravar de novo' : 'Gravar';
+  $('ouvir').hidden = g || !(clipe || m); $('salvar').hidden = g || !clipe; $('ouvir').textContent = clipe || ok ? 'Ouvir' : 'Ouvir a antiga'; $('salvar').textContent = ok ? 'Substituir a gravação salva' : 'Salvar e ir para a próxima';
   $('salvar').disabled = $('gravar').disabled = ocupado; $('volta').disabled = g || ocupado || n === 0; $('pula').disabled = g || ocupado || n === p.falas.length - 1; $('arquivo').disabled = g || ocupado;
-  $('baixar').disabled = ocupado || !baixa || !Object.keys(feitas).length;
+  $('baixar').disabled = ocupado || !baixa || !ROTEIRO.some((r) => r.falas.some(nova));
 }
 function palco() {
-  document.body.dataset.p = p.id; $('quando').textContent = `${f().quando} (fala ${n + 1} de ${p.falas.length})`; $('texto').textContent = f().texto; $('como').textContent = 'Como falar: ' + f().como.charAt(0).toLowerCase() + f().como.slice(1) + '.';
+  document.body.dataset.p = p.id; $('quando').textContent = `${f().grupo}: ${f().quando.charAt(0).toLowerCase() + f().quando.slice(1)} (fala ${n + 1} de ${p.falas.length})`; $('texto').textContent = f().texto; $('como').textContent = 'Como falar: ' + f().como.charAt(0).toLowerCase() + f().como.slice(1) + '.';
   const poses = p.id === 'narrador' ? DUPLA[f().evento] || [] : [p.id + '_' + (f().pose || f().evento)]; $('figura').className = poses.length > 1 ? 'dupla' : '';
-  $('figura').replaceChildren(...poses.map((x) => el('img', { src: `poses/${x}.webp`, alt: '' }))); onda(clipe?.pcm); botoes();
+  $('figura').replaceChildren(...poses.map((x) => el('img', { src: `poses/${x}.webp`, alt: '', className: /_(parado|poder)$/.test(x) ? 'foto' : '', onerror() { this.remove(); } }))); onda(clipe?.pcm); botoes();
 }
 function tudo() { abas(); palco(); lista(); }
 function onda(pcm, nivel) {
@@ -102,8 +106,8 @@ function onda(pcm, nivel) {
 
 /* ---------- navegação ---------- */
 function livre() { if (grava) { diz('Pare a gravação antes de trocar de fala.'); return false; } return !ocupado; }
-function ir_(i) { if (!livre()) return false; parar(); n = Math.max(0, Math.min(p.falas.length - 1, i)); clipe = null; mem.set('n_' + p.id, n); diz(''); palco(); lista(); return true; }
-function trocar(id, i) { const r = ROTEIRO.find((x) => x.id === id); if (!r || !livre()) return; parar(); p = r; n = Math.min(r.falas.length - 1, i ?? (Number(mem.get('n_' + id)) || 0)); clipe = null; mem.set('p', id); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id); diz(''); tudo(); }
+function ir_(i) { if (!livre()) return false; parar(); n = Math.max(0, Math.min(p.falas.length - 1, i)); clipe = null; mem.set('n2_' + p.id, n); diz(''); palco(); lista(); return true; }
+function trocar(id, i) { const r = ROTEIRO.find((x) => x.id === id); if (!r || !livre()) return; parar(); p = r; n = Math.min(r.falas.length - 1, i ?? (Number(mem.get('n2_' + id)) || 0)); clipe = null; mem.set('p', id); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id); diz(''); tudo(); }
 
 /* ---------- áudio ---------- */
 function parar() { try { tocando?.stop(); } catch { /* já parou */ } tocando = null; }
@@ -144,7 +148,7 @@ async function salvar() {
   const nome = $('nome').value.trim(); if (!nome) { diz('Escreva seu apelido no topo da página antes de salvar.'); $('nome').focus(); return; }
   if (!db) { diz(conectado ? 'Para salvar, entre na sua conta do Claude e abra a página pelo convite.' : 'Ainda conectando. Tente de novo em alguns segundos.'); return; } if (pode === false) { diz(NAO); return; }
   const x = f(), c = clipe; ocupado = true; botoes(); diz('Salvando…');
-  try { const v = Date.now(); await db.doc('audios/' + x.arquivo).set({ wav: para64(c.wav), v }); const m = { quem: nome, dur: +c.dur.toFixed(2), v }; await db.doc('falas/' + x.arquivo).set(m); feitas = { ...feitas, [x.arquivo]: m }; ocupado = false; const prox = p.falas.findIndex((y, i) => i > n && !feitas[y.arquivo]); abas(); ir_(prox < 0 ? Math.min(n + 1, p.falas.length - 1) : prox); diz(p.falas.every((y) => feitas[y.arquivo]) ? `Salva! ${p.nome} está completo.` : 'Salva! Esta é a próxima.'); }
+  try { const v = Date.now(); await db.doc('audios/' + x.arquivo).set({ wav: para64(c.wav), v }); const m = { quem: nome, dur: +c.dur.toFixed(2), v }; await db.doc('falas/' + x.arquivo).set(m); feitas = { ...feitas, [x.arquivo]: m }; ocupado = false; const prox = p.falas.findIndex((y, i) => i > n && !nova(y)); abas(); ir_(prox < 0 ? Math.min(n + 1, p.falas.length - 1) : prox); diz(p.falas.every(nova) ? `Salva! ${p.nome} está completo.` : 'Salva! Esta é a próxima.'); }
   catch (e) { ocupado = false; diz(erro(e)); } botoes();
 }
 async function pegar(x) { const s = await db.doc('audios/' + x.arquivo).get(), w = s.data()?.wav; if (typeof w !== 'string') throw 0; return de64(w); }
@@ -167,8 +171,8 @@ function zip(arqs) {
   return new Blob([...partes, ...dir, v.buffer], { type: 'application/zip' });
 }
 async function baixar() {
-  const R = (t) => { $('recadoZip').textContent = t; }, alvo = ROTEIRO.flatMap((r) => r.falas.filter((x) => feitas[x.arquivo]).map((x) => [r.id, x])), arqs = [], falhou = []; ocupado = true; botoes();
-  for (const [id, x] of alvo) { R(`Juntando ${arqs.length + falhou.length + 1} de ${alvo.length}…`); try { arqs.push([`vozes/${id}/${x.arquivo}.wav`, await pegar(x)]); } catch { falhou.push(x.arquivo); } }
+  const R = (t) => { $('recadoZip').textContent = t; }, alvo = ROTEIRO.flatMap((r) => r.falas.filter(nova)), arqs = [], falhou = []; ocupado = true; botoes();
+  for (const x of alvo) { R(`Juntando ${arqs.length + falhou.length + 1} de ${alvo.length}…`); try { arqs.push([`Fonte/Vozes/${x.arquivo}.wav`, await pegar(x)]); } catch { falhou.push(x.arquivo); } }
   const aviso = falhou.length ? ` Faltaram: ${falhou.join(', ')}.` : '';
   try { if (!arqs.length) throw 0; await baixa.save({ filename: 'dublagem-darkatos.zip', data: zip(arqs) }); R(`Pronto: ${arqs.length} ${arqs.length === 1 ? 'gravação' : 'gravações'} no zip.${aviso}`); } catch (e) { R((e?.code === 'declined' ? 'Download cancelado.' : e?.code === 'host_unavailable' ? 'Este aplicativo não baixa arquivos. Abra a página no navegador do computador.' : 'Não consegui baixar agora. Tente de novo.') + aviso); }
   ocupado = false; botoes();
